@@ -1,8 +1,8 @@
+--- @namespace ammgui._impl.css.parse
+
 local log = require "ammcore.log"
+
 --- Css value parsers and validators.
----
---- !doctype module
---- @class ammgui._impl.css.parse
 local ns = {}
 
 --- @param x unknown
@@ -26,7 +26,7 @@ function ns.parseUnit(x, u, n)
         and type(x[1]) == "number"
         and type(x[2]) == "string"
     then
-        ---@diagnostic disable-next-line: redundant-return-value
+        ---@diagnostic disable-next-line: missing-return-value
         return table.unpack(x)
     else
         error(string.format("invalid %s value %s", n, log.pp(x)))

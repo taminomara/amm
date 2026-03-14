@@ -1,3 +1,5 @@
+--- @namespace ammgui._impl.context.css
+
 local class = require "ammcore.class"
 local defer = require "ammcore.defer"
 local fun = require "ammcore.fun"
@@ -6,28 +8,18 @@ local resolved = require "ammgui._impl.css.resolved"
 local log = require "ammcore.log"
 
 --- Context for tracking inheritance while calculating CSS values.
----
---- !doctype module
---- @class ammgui._impl.context.css
 local ns = {}
 
 --- Context for tracking inheritance while calculating CSS values.
 ---
---- @class ammgui._impl.context.css.Context: ammcore.class.Base
+--- @class Context: ammcore.class.Base
 ns.Context = class.create("Context")
 
 --- @param rules { selector: ammgui.css.selector.Selector, rule: ammgui._impl.css.resolved.CompiledRule }[]
 --- @param theme table<string, Color | string>
 --- @param units table<string, number>
 --- @param outdated boolean?
----
---- !doctype classmethod
---- @generic T: ammgui._impl.context.css.Context
---- @param self T
---- @return T
-function ns.Context:New(rules, theme, units, outdated)
-    self = class.Base.New(self)
-
+function ns.Context:__init(rules, theme, units, outdated)
     --- @private
     --- @type table<string, Color | string>
     self._theme = theme
@@ -51,8 +43,6 @@ function ns.Context:New(rules, theme, units, outdated)
     --- @private
     --- @type { parent: ammgui._impl.css.resolved.Resolved, cssOutdated: boolean, layoutOutdated: boolean }[]
     self._context = {}
-
-    return self
 end
 
 --- @private
@@ -60,8 +50,8 @@ end
 --- @return boolean cssOutdated
 --- @return boolean layoutOutdated
 function ns.Context:_getContext()
-    if #self._context > 0 then
-        local context = self._context[#self._context]
+    local context = self._context[#self._context]
+    if context then
         return context.parent, context.cssOutdated, context.layoutOutdated
     else
         return nil, self._outdated, self._outdated
@@ -147,7 +137,7 @@ function ns.Context:enterNode(css, elem, classes, pseudo, inline, inlineDynamic,
         end
 
         if cssOutdated or layoutOutdated then
-            css = resolved.Resolved:New(newRules, newSelectors, parent, self._theme, self._units)
+            css = resolved.Resolved(newRules, newSelectors, parent, self._theme, self._units)
         end
     end
 

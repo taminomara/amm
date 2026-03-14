@@ -1,26 +1,18 @@
+--- @namespace ammgui.css.stylesheet
+
 local class = require "ammcore.class"
 local bootloader = require "ammcore.bootloader"
 
---- A collection of CSS rules.
----
---- !doctype module
---- @class ammgui.css.stylesheet
+--- A collection of CSS :foo:`rules`.
 local ns = {}
 
 --- A collection of CSS rules.
 ---
---- @class ammgui.css.stylesheet.Stylesheet: ammcore.class.Base
+--- @class Stylesheet: ammcore.class.Base
 ns.Stylesheet = class.create("Stylesheet")
 
 --- @param layer integer?
----
---- !doctype classmethod
---- @generic T: ammgui.css.stylesheet.Stylesheet
---- @param self T
---- @return T
-function ns.Stylesheet:New(layer)
-    self = class.Base.New(self)
-
+function ns.Stylesheet:__init(layer)
     --- Layer at which these CSS rules are applied.
     ---
     --- Rules from higher levels have priority over rules form lower levels.
@@ -36,21 +28,16 @@ function ns.Stylesheet:New(layer)
     ---
     --- @type ammgui.css.rule.Rule[]
     self.rules = {}
-
-    return self
 end
 
 --- Add a new rule to this stylesheet.
 ---
 --- This method returns the stylesheet itself to enable method chaining.
 ---
---- @generic T: ammgui.css.stylesheet.Stylesheet
---- @param self T
 --- @param rule ammgui.css.rule.Rule
---- @return T
+--- @return self
 function ns.Stylesheet:addRule(rule)
     rule.loc = rule.loc or bootloader.getLoc(2)
-    ---@diagnostic disable-next-line: undefined-field
     table.insert(self.rules, rule)
     return self
 end

@@ -125,7 +125,7 @@ function ns.parse(metadata, path)
         error(string.format("unable to parse %s: %s", path, err), 0)
     end
 
-    local ver
+    local ver --- @type ammcore.pkg.version.Version
     do
         local ok, err = pcall(function() ver = version.parse(metadata.version) end)
         if not ok then

@@ -177,9 +177,9 @@ function ns.TextFragment:prepareLayout(textMeasure)
             self:getFontSize(),
             self.parent.css.fontFamily == "monospace",
             function(size, baseline)
-                self._cachedWidth = size.x --[[ @as integer ]]
-                self._cachedHeight = size.y --[[ @as integer ]]
-                self._cachedBaseline = baseline --[[ @as integer ]]
+                self._cachedWidth = size.x --[[@as integer]]
+                self._cachedHeight = size.y --[[@as integer]]
+                self._cachedBaseline = baseline --[[@as integer]]
             end
         )
     end

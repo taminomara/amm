@@ -4,7 +4,7 @@
 --- and all necessary APIs for it to function.
 local ns = {}
 
---- @type table<string, { loaded: boolean, value: any, realPath: string }>
+--- @type table<string, { loaded: true, value: any, realPath: string } | { loaded: false }>
 local _modules = {}
 do
     _modules["ammcore.bootloader"] = { loaded = true, value = ns, realPath = "<unknown>" }
@@ -126,6 +126,11 @@ BootloaderConfig.packages = nil
 ---
 --- @type table<string, ammcore.log.Level> configuration for loggers.
 BootloaderConfig.logLevels = nil
+
+--- Internal field used to update bootstrap scripts.
+---
+--- @type (string | integer)?
+BootloaderConfig.eepromVersion = nil
 
 --- @type ammcore.server.ServerApi?
 local serverApi
@@ -300,7 +305,7 @@ function require(modname)
             error(string.format("syntax error in %s: %s", realPath, err), 2)
         end
 
-        _modules[mod] = { loaded = true, value = codeFn() or true }
+        _modules[mod] = { loaded = true, value = codeFn() or true, realPath = realPath }
     elseif not _modules[mod].loaded then
         error(string.format("circular import in %s", mod), 2)
     end

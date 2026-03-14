@@ -314,7 +314,7 @@ function ns.TextBox:_joinLines()
                     and line[j].parent == element.parent
                 then
                     line[j] = text.TextFragment.merge(
-                        line[j] --[[ @as ammgui._impl.layout.text.TextFragment ]],
+                        line[j] --[[@as ammgui._impl.layout.text.TextFragment]],
                         element
                     )
                 else
@@ -434,7 +434,6 @@ function ns.TextBox:_makeElements()
                 -- adjust ``isEnd`` in case some span ended at the `element`.
                 for i = 1, #l do
                     if r[i].isEnd and not l[i].isEnd then
-                        ---@diagnostic disable-next-line: assign-type-mismatch <- wtf luals =(((
                         l[i] = fun.t.update(fun.t.copy(l[i]), { isEnd = true })
                     end
                 end

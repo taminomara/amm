@@ -14,7 +14,7 @@ function ns.zoneEnd() end
 --- Begin named tracy zone.
 ---
 --- Zone names should not contain any runtime data, as they will be used
---- for grouping zones in profiler. Use `ZoneName` if you want to set a dynamic
+--- for grouping zones in profiler. Use `zoneName` if you want to set a dynamic
 --- zone name.
 function ns.zoneBeginN(name) end
 

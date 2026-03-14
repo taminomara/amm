@@ -1,3 +1,5 @@
+--- @namespace ammgui._impl.css.resolved
+
 local class = require "ammcore.class"
 local log = require "ammcore.log"
 local parse = require "ammgui._impl.css.parse"
@@ -6,29 +8,19 @@ local selector = require "ammgui._impl.css.selector"
 local tracy = require "ammcore.tracy"
 
 --- Resolved CSS values.
----
---- !doctype module
---- @class ammgui._impl.css.resolved
 local ns = {}
 
 --- Data about allowed values for a CSS property, and how to handle them.
 ---
---- @class ammgui._impl.css.resolved.Resolver: ammcore.class.Base
+--- @class Resolver: ammcore.class.Base
 local Resolver = class.create("Resolver")
 
 --- @param literalValues table<string, any>
---- @param parser fun(x: unknown, r: ammgui._impl.css.resolved.Resolved, n: string): any
+--- @param parser fun(x: unknown, r: Resolved, n: string): any
 --- @param isLayoutSafe boolean
 --- @param preParser? fun(x: unknown): any
----
---- !doctype classmethod
---- @generic T: ammgui._impl.css.resolved.Resolver
---- @param self T
---- @return T
-function Resolver:New(literalValues, parser, isLayoutSafe, preParser)
-    self = class.Base.New(self)
-
-    for value, mappedValue in ipairs(literalValues) do
+function Resolver:__init(literalValues, parser, isLayoutSafe, preParser)
+    for value, mappedValue in pairs(literalValues) do
         while mappedValue ~= value and literalValues[mappedValue] do
             mappedValue = literalValues[mappedValue]
         end
@@ -42,7 +34,7 @@ function Resolver:New(literalValues, parser, isLayoutSafe, preParser)
 
     --- Parser for values that don't appear in `literalValues`.
     ---
-    --- @type fun(x: unknown, r: ammgui._impl.css.resolved.Resolved, n: string): any
+    --- @type fun(x: unknown, r: Resolved, n: string): any
     self.parser = parser
 
     --- Indicates that this rule does not affect layout.
@@ -54,34 +46,25 @@ function Resolver:New(literalValues, parser, isLayoutSafe, preParser)
     ---
     --- @type nil | fun(x: unknown): any
     self.preParser = preParser
-
-    return self
 end
 
 --- @type table<string, fun(self: ammgui.css.rule.Rule, value: unknown)>
 local ruleSetters = {}
 
---- @type table<string, ammgui._impl.css.resolved.Resolver>
+--- @type table<string, Resolver>
 local resolvers = {}
 
 --- Contains values resolved for a concrete DOM node.
 ---
---- @class ammgui._impl.css.resolved.Resolved: ammcore.class.Base
+--- @class Resolved: ammcore.class.Base
 ns.Resolved = class.create("Resolved")
 
---- @param context ammgui._impl.css.resolved.CompiledRule[]
+--- @param context CompiledRule[]
 --- @param contextSelectors ammgui.css.selector.Selector[]
---- @param parent ammgui._impl.css.resolved.Resolved?
+--- @param parent Resolved?
 --- @param theme table<string, Color | string>
 --- @param units table<string, number>
----
---- !doctype classmethod
---- @generic T: ammgui._impl.css.resolved.Resolved
---- @param self T
---- @return T
-function ns.Resolved:New(context, contextSelectors, parent, theme, units)
-    self = class.Base.New(self)
-
+function ns.Resolved:__init(context, contextSelectors, parent, theme, units)
     --- All CSS rules that matches this DOM node.
     ---
     --- .. warning::
@@ -89,7 +72,7 @@ function ns.Resolved:New(context, contextSelectors, parent, theme, units)
     ---    Modifying this value will break CSS caches.
     ---
     --- !doctype const
-    --- @type ammgui._impl.css.resolved.CompiledRule[]
+    --- @type CompiledRule[]
     self.context = context
 
     --- For each rule from `context`, this array contains a selector that matched
@@ -108,7 +91,7 @@ function ns.Resolved:New(context, contextSelectors, parent, theme, units)
     ---    Modifying this value will break CSS caches.
     ---
     --- !doctype const
-    --- @type ammgui._impl.css.resolved.Resolved?
+    --- @type Resolved?
     self.parent = parent
 
     --- Theme colors.
@@ -140,8 +123,6 @@ function ns.Resolved:New(context, contextSelectors, parent, theme, units)
     --- Cache for `getTrace`.
     --- @type table<string, { selector: ammgui.css.selector.Selector?, loc: string?, value: any, origValue: any }>
     self.trace = {}
-
-    return self
 end
 
 function ns.Resolved:__index(name)
@@ -244,7 +225,7 @@ function ns.Resolved:getTrace(name)
     local value = self[name]
     local trace = {}
 
-    --- @type ammgui._impl.css.resolved.Resolved?
+    --- @type Resolved?
     local root = self
     while root do
         local traceDatum = assert(root.trace[name], name)
@@ -278,11 +259,13 @@ local units = {
     ["vmax"] = true,
     ["%"] = true,
 }
-local function isUnit(t) return #t == 2 and units[t[2]] end
+local function isUnit(t)
+    return #t == 2 and units[t[2]]
+end
 
 --- @type ammgui.css.rule.DisplayValue
 ns.Resolved.display = nil
-resolvers.display = Resolver:New(
+resolvers.display = Resolver(
     {
         unset = "initial",
         initial = "block",
@@ -311,7 +294,7 @@ end
 
 --- @type [number, "px"]
 ns.Resolved.fontSize = nil
-resolvers.fontSize = Resolver:New(
+resolvers.fontSize = Resolver(
     {
         unset = "inherit",
         initial = u.rem(1),
@@ -322,7 +305,7 @@ resolvers.fontSize = Resolver:New(
 
 --- @type "normal"|"monospace"
 ns.Resolved.fontFamily = nil
-resolvers.fontFamily = Resolver:New(
+resolvers.fontFamily = Resolver(
     {
         unset = "inherit",
         initial = "normal",
@@ -335,7 +318,7 @@ resolvers.fontFamily = Resolver:New(
 
 --- @type [number, "px"|""]
 ns.Resolved.lineHeight = nil
-resolvers.lineHeight = Resolver:New(
+resolvers.lineHeight = Resolver(
     {
         unset = "inherit",
         initial = "normal",
@@ -347,7 +330,7 @@ resolvers.lineHeight = Resolver:New(
 
 --- @type Color
 ns.Resolved.color = nil
-resolvers.color = Resolver:New(
+resolvers.color = Resolver(
     {
         unset = "inherit",
         initial = "canvastext",
@@ -360,7 +343,7 @@ resolvers.color = Resolver:New(
 
 --- @type "wrap"|"nowrap"
 ns.Resolved.textWrapMode = nil
-resolvers.textWrapMode = Resolver:New(
+resolvers.textWrapMode = Resolver(
     {
         unset = "inherit",
         initial = "wrap",
@@ -373,7 +356,7 @@ resolvers.textWrapMode = Resolver:New(
 
 --- @type Color
 ns.Resolved.backgroundColor = nil
-resolvers.backgroundColor = Resolver:New(
+resolvers.backgroundColor = Resolver(
     {
         unset = "initial",
         initial = "transparent",
@@ -415,7 +398,7 @@ end
 
 --- @type [number, "px"|"%"]|"auto"
 ns.Resolved.marginTop = nil
-resolvers.marginTop = Resolver:New(
+resolvers.marginTop = Resolver(
     {
         unset = "initial",
         initial = 0,
@@ -427,7 +410,7 @@ resolvers.marginTop = Resolver:New(
 
 --- @type [number, "px"|"%"]|"auto"
 ns.Resolved.marginLeft = nil
-resolvers.marginLeft = Resolver:New(
+resolvers.marginLeft = Resolver(
     {
         unset = "initial",
         initial = 0,
@@ -439,7 +422,7 @@ resolvers.marginLeft = Resolver:New(
 
 --- @type [number, "px"|"%"]|"auto"
 ns.Resolved.marginRight = nil
-resolvers.marginRight = Resolver:New(
+resolvers.marginRight = Resolver(
     {
         unset = "initial",
         initial = 0,
@@ -451,7 +434,7 @@ resolvers.marginRight = Resolver:New(
 
 --- @type [number, "px"|"%"]|"auto"
 ns.Resolved.marginBottom = nil
-resolvers.marginBottom = Resolver:New(
+resolvers.marginBottom = Resolver(
     {
         unset = "initial",
         initial = 0,
@@ -463,7 +446,7 @@ resolvers.marginBottom = Resolver:New(
 
 --- @type "none"|"block"|"block-start"|"block-end"|"inline"|"inline-start"|"inline-end"
 ns.Resolved.marginTrim = nil
-resolvers.marginTrim = Resolver:New(
+resolvers.marginTrim = Resolver(
     {
         unset = "initial",
         initial = "none",
@@ -510,7 +493,7 @@ end
 
 --- @type [number, "px"|"%"]
 ns.Resolved.paddingTop = nil
-resolvers.paddingTop = Resolver:New(
+resolvers.paddingTop = Resolver(
     {
         unset = "initial",
         initial = 0,
@@ -521,7 +504,7 @@ resolvers.paddingTop = Resolver:New(
 
 --- @type [number, "px"|"%"]
 ns.Resolved.paddingLeft = nil
-resolvers.paddingLeft = Resolver:New(
+resolvers.paddingLeft = Resolver(
     {
         unset = "initial",
         initial = 0,
@@ -532,7 +515,7 @@ resolvers.paddingLeft = Resolver:New(
 
 --- @type [number, "px"|"%"]
 ns.Resolved.paddingRight = nil
-resolvers.paddingRight = Resolver:New(
+resolvers.paddingRight = Resolver(
     {
         unset = "initial",
         initial = 0,
@@ -543,7 +526,7 @@ resolvers.paddingRight = Resolver:New(
 
 --- @type [number, "px"|"%"]
 ns.Resolved.paddingBottom = nil
-resolvers.paddingBottom = Resolver:New(
+resolvers.paddingBottom = Resolver(
     {
         unset = "initial",
         initial = 0,
@@ -554,7 +537,7 @@ resolvers.paddingBottom = Resolver:New(
 
 --- @type [number, "px"|"%"]
 ns.Resolved.outlineRadius = nil
-resolvers.outlineRadius = Resolver:New(
+resolvers.outlineRadius = Resolver(
     {
         unset = "initial",
         initial = 0,
@@ -565,7 +548,7 @@ resolvers.outlineRadius = Resolver:New(
 
 --- @type [number, "px"|"%"]
 ns.Resolved.outlineWidth = nil
-resolvers.outlineWidth = Resolver:New(
+resolvers.outlineWidth = Resolver(
     {
         unset = "initial",
         initial = 0,
@@ -576,7 +559,7 @@ resolvers.outlineWidth = Resolver:New(
 
 --- @type Color
 ns.Resolved.outlineTint = nil
-resolvers.outlineTint = Resolver:New(
+resolvers.outlineTint = Resolver(
     {
         unset = "initial",
         initial = "currentbackgroundcolor",
@@ -603,7 +586,7 @@ end
 
 --- @type [number, "px"|"%"]
 ns.Resolved.columnGap = nil
-resolvers.columnGap = Resolver:New(
+resolvers.columnGap = Resolver(
     {
         unset = "initial",
         initial = 0,
@@ -614,7 +597,7 @@ resolvers.columnGap = Resolver:New(
 
 --- @type [number, "px"|"%"]
 ns.Resolved.rowGap = nil
-resolvers.rowGap = Resolver:New(
+resolvers.rowGap = Resolver(
     {
         unset = "initial",
         initial = 0,
@@ -645,7 +628,7 @@ end
 
 --- @type "visible"|"hidden"|"scroll"
 ns.Resolved.overflowX = nil
-resolvers.overflowX = Resolver:New(
+resolvers.overflowX = Resolver(
     {
         unset = "initial",
         initial = "visible",
@@ -659,7 +642,7 @@ resolvers.overflowX = Resolver:New(
 
 --- @type "visible"|"hidden"|"scroll"
 ns.Resolved.overflowY = nil
-resolvers.overflowY = Resolver:New(
+resolvers.overflowY = Resolver(
     {
         unset = "initial",
         initial = "visible",
@@ -673,7 +656,7 @@ resolvers.overflowY = Resolver:New(
 
 --- @type [number, "px"|"%"]|"auto"|"min-content"|"fit-content"|"max-content"
 ns.Resolved.width = nil
-resolvers.width = Resolver:New(
+resolvers.width = Resolver(
     {
         unset = "initial",
         initial = "auto",
@@ -688,7 +671,7 @@ resolvers.width = Resolver:New(
 
 --- @type [number, "px"|"%"]|"min-content"|"fit-content"|"max-content"
 ns.Resolved.minWidth = nil
-resolvers.minWidth = Resolver:New(
+resolvers.minWidth = Resolver(
     {
         unset = "initial",
         initial = "auto",
@@ -703,7 +686,7 @@ resolvers.minWidth = Resolver:New(
 
 --- @type [number, "px"|"%"]|"min-content"|"fit-content"|"max-content"
 ns.Resolved.maxWidth = nil
-resolvers.maxWidth = Resolver:New(
+resolvers.maxWidth = Resolver(
     {
         unset = "initial",
         initial = "auto",
@@ -718,7 +701,7 @@ resolvers.maxWidth = Resolver:New(
 
 --- @type [number, "px"|"%"]|"auto"
 ns.Resolved.height = nil
-resolvers.height = Resolver:New(
+resolvers.height = Resolver(
     {
         unset = "initial",
         initial = "auto",
@@ -730,7 +713,7 @@ resolvers.height = Resolver:New(
 
 --- @type [number, "px"|"%"]
 ns.Resolved.minHeight = nil
-resolvers.minHeight = Resolver:New(
+resolvers.minHeight = Resolver(
     {
         unset = "initial",
         initial = "auto",
@@ -742,7 +725,7 @@ resolvers.minHeight = Resolver:New(
 
 --- @type [number, "px"|"%"]
 ns.Resolved.maxHeight = nil
-resolvers.maxHeight = Resolver:New(
+resolvers.maxHeight = Resolver(
     {
         unset = "initial",
         initial = "auto",
@@ -754,7 +737,7 @@ resolvers.maxHeight = Resolver:New(
 
 --- @type "row"|"column"
 ns.Resolved.flexDirection = nil
-resolvers.flexDirection = Resolver:New(
+resolvers.flexDirection = Resolver(
     {
         unset = "initial",
         initial = "row",
@@ -819,7 +802,7 @@ end
 
 --- @type "wrap"|"nowrap"
 ns.Resolved.flexWrap = nil
-resolvers.flexWrap = Resolver:New(
+resolvers.flexWrap = Resolver(
     {
         unset = "initial",
         initial = "nowrap",
@@ -832,7 +815,7 @@ resolvers.flexWrap = Resolver:New(
 
 --- @type "start"|"center"|"end"|"space-between"|"space-around"|"space-evenly"|"stretch"
 ns.Resolved.alignContent = nil
-resolvers.alignContent = Resolver:New(
+resolvers.alignContent = Resolver(
     {
         unset = "initial",
         initial = "normal",
@@ -853,7 +836,7 @@ resolvers.alignContent = Resolver:New(
 
 --- @type "safe start"|"unsafe start"|"safe center"|"unsafe center"|"safe end"|"unsafe end"|"first baseline"|"last baseline"|"stretch"
 ns.Resolved.alignItems = nil
-resolvers.alignItems = Resolver:New(
+resolvers.alignItems = Resolver(
     {
         unset = "initial",
         initial = "normal",
@@ -890,7 +873,7 @@ resolvers.alignItems = Resolver:New(
 
 --- @type "normal"|"start"|"center"|"end"|"space-between"|"space-around"|"space-evenly"|"stretch"
 ns.Resolved.justifyContent = nil
-resolvers.justifyContent = Resolver:New(
+resolvers.justifyContent = Resolver(
     {
         unset = "initial",
         initial = "normal",
@@ -913,7 +896,7 @@ resolvers.justifyContent = Resolver:New(
 
 --- @type number
 ns.Resolved.flexGrow = nil
-resolvers.flexGrow = Resolver:New(
+resolvers.flexGrow = Resolver(
     {
         unset = "initial",
         initial = 0,
@@ -924,7 +907,7 @@ resolvers.flexGrow = Resolver:New(
 
 --- @type number
 ns.Resolved.flexShrink = nil
-resolvers.flexShrink = Resolver:New(
+resolvers.flexShrink = Resolver(
     {
         unset = "initial",
         initial = 1,
@@ -935,7 +918,7 @@ resolvers.flexShrink = Resolver:New(
 
 --- @type [number, "px"|"%"]|"auto"|"min-content"|"fit-content"|"max-content"
 ns.Resolved.flexBasis = nil
-resolvers.flexBasis = Resolver:New(
+resolvers.flexBasis = Resolver(
     {
         unset = "initial",
         initial = "auto",
@@ -950,7 +933,7 @@ resolvers.flexBasis = Resolver:New(
 
 --- @type "safe start"|"unsafe start"|"safe center"|"unsafe center"|"safe end"|"unsafe end"|"first baseline"|"last baseline"|"stretch"
 ns.Resolved.alignSelf = nil
-resolvers.alignSelf = Resolver:New(
+resolvers.alignSelf = Resolver(
     {
         unset = "initial",
         initial = "auto",
@@ -991,7 +974,7 @@ resolvers.alignSelf = Resolver:New(
 --- Compound properties like `~Rule.gap` and `~Rule.flex` are assigned
 --- to their respective components, and selectors are compiled and sorted.
 ---
---- @class ammgui._impl.css.resolved.CompiledRule: ammgui.css.rule.Rule
+--- @class CompiledRule: ammgui.css.rule.Rule
 ns.CompiledRule = {}
 
 --- List of compiled selectors sorted by their specificity and order of appearance.
@@ -1010,11 +993,11 @@ ns.CompiledRule.isLayoutSafe = false
 --- @param data ammgui.css.rule.Rule
 --- @param layer integer CSS layer, used to calculate selector's priority. User-agent layer is ``-1``.
 --- @param appeared integer index of this rule in a stylesheet, used to calculate selector priorities.
---- @return ammgui._impl.css.resolved.CompiledRule
+--- @return CompiledRule
 function ns.compile(data, layer, appeared)
     local _ <close> = tracy.zoneScopedN("AmmGui/CSS/Compile")
 
-    local rule = { loc = data.loc }
+    local rule = { loc = data.loc, isLayoutSafe = true, compiledSelectors = {} } --- @type CompiledRule
 
     for name, value in pairs(data) do
         if ruleSetters[name] then
@@ -1024,40 +1007,35 @@ function ns.compile(data, layer, appeared)
         end
     end
 
-    local isLayoutSafe = true
     for name, value in pairs(rule) do
         if name == "all" then
-            isLayoutSafe = false
+            rule.isLayoutSafe = false
         elseif name ~= "loc" then
             local resolver = resolvers[name]
             if not resolver then
                 error(string.format("rule at %s: unknown CSS property %s = %s", rule.loc, log.pp(name), log.pp(value)))
             end
             if not resolver.isLayoutSafe then
-                isLayoutSafe = false
+                rule.isLayoutSafe = false
             end
             if resolver.preParser then
                 rule[name] = resolver.preParser(value)
             end
         end
     end
-    rule.isLayoutSafe = isLayoutSafe
 
-    --- @type ammgui.css.selector.Selector[]
-    local compiledSelectors = {}
     if #data > 100 then
         error(string.format("rule at %s: a single rule can't have more than 100 selectors", rule.loc))
     end
     for i, selectorTxt in ipairs(data) do
-        table.insert(compiledSelectors, selector.parse(selectorTxt, layer, appeared * 1000 + i))
+        table.insert(rule.compiledSelectors, selector.parse(selectorTxt, layer, appeared * 1000 + i))
     end
-    table.sort(compiledSelectors, function(lhs, rhs) return lhs > rhs end)
-    rule.compiledSelectors = compiledSelectors
+    table.sort(rule.compiledSelectors, function(lhs, rhs) return lhs > rhs end)
 
     return rule
 end
 
---- @param rule ammgui._impl.css.resolved.CompiledRule
+--- @param rule CompiledRule
 --- @return string[]
 function ns.getRuleKeys(rule)
     local res = {}

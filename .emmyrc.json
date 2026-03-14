@@ -1,94 +1,71 @@
 {
   "completion": {
-    "enable": true,
-    "autoRequire": true,
     "autoRequireFunction": "require",
     "autoRequireNamingConvention": "keep",
-    "autoRequireSeparator": ".",
-    "callSnippet": true,
-    "postfix": "@"
+    "autoRequireSeparator": "."
   },
   "diagnostics": {
     "disable": [
       "unnecessary-if",
       "await-in-sync",
-      "unnecessary-assert"
+      "unnecessary-assert",
+      "redefined-local"
     ],
-    "enable": true,
-    "globals": [],
-    "globalsRegex": [],
-    "severity": {},
-    "enables": [],
-    "diagnosticInterval": 500
+    "enables": [
+      "unknown-doc-tag"
+    ]
   },
-  "signature": {
-    "detailSignatureHelper": true
-  },
-  "hint": {
-    "enable": true,
-    "paramHint": true,
-    "indexHint": true,
-    "localHint": true,
-    "overrideHint": true
+  "doc": {
+    "knownTags": [
+      "doc",
+      "doctype"
+    ],
+    "privateName": [
+      "_*"
+    ],
+    "rstDefaultRole": "lua:obj",
+    "rstPrimaryDomain": "lua",
+    "syntax": "rst"
   },
   "runtime": {
-    "version": "Lua5.4",
-    "requireLikeFunction": [],
-    "frameworkVersions": [],
+    "classDefaultCall": {
+      "forceNonColon": true,
+      "forceReturnSelf": true,
+      "functionName": "__init"
+    },
     "extensions": [],
+    "frameworkVersions": [],
+    "requireLikeFunction": [],
     "requirePattern": [
       "taminomara-amm-?.lua",
       "taminomara-amm-?/_index.lua",
       "?.lua",
       "?/_index.lua"
     ],
-    "classDefaultCall": {
-      "functionName": "__init",
-      "forceNonColon": true,
-      "forceReturnSelf": true
-    }
+    "version": "Lua5.4"
+  },
+  "strict": {
+    "arrayIndex": false,
+    "docBaseConstMatchBaseType": false,
+    "metaOverrideFileDefine": false,
+    "requirePath": true,
+    "typeCall": true
   },
   "workspace": {
-    "ignoreDir": [],
+    "encoding": "utf-8",
+    "ignoreDir": [
+      "fin_env",
+      "lua_modules",
+      "build",
+      "server_template",
+      ".luarocks"
+    ],
     "ignoreGlobs": [],
     "library": [
       "${workspaceFolder}/.amm/lib"
     ],
-    "workspaceRoots": [],
-    "preloadFileSize": 0,
-    "encoding": "utf-8",
     "moduleMap": [],
-    "reindexDuration": 5000,
-    "enableReindex": true
-  },
-  "resource": {
-    "paths": []
-  },
-  "codeLens": {
-    "enable": true
-  },
-  "strict": {
-    "requirePath": true,
-    "typeCall": true,
-    "arrayIndex": false,
-    "metaOverrideFileDefine": true,
-    "docBaseConstMatchBaseType": false
-  },
-  "semanticTokens": {
-    "enable": true
-  },
-  "references": {
-    "enable": true,
-    "fuzzySearch": true,
-    "shortStringSearch": true
-  },
-  "hover": {
-    "enable": true
-  },
-  "documentColor": {
-    "enable": true
-  },
-  "codeAction": {
-    "insertSpace": true
+    "preloadFileSize": 0,
+    "workspaceRoots": []
   }
 }

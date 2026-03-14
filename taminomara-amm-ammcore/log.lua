@@ -250,7 +250,7 @@ end
 
 --- Log a debug message.
 ---
---- See `Level.Debug` for details.
+--- See `Level.Debug` for more info.
 ---
 --- @param msg string message to be printed; will be formatted using `string.format`.
 --- @param ... any arguments for `string.format`.

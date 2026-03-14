@@ -40,7 +40,7 @@ local log   = require "ammcore.log"
 --- @class ammgui._impl.component.provider
 local ns = {}
 
-local logger = log.Logger:New()
+local logger = log.getLogger()
 
 --- An interface that abstracts over a single component and a list of components.
 ---

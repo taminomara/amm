@@ -30,7 +30,7 @@ function ns.PackageArchiver:__init(name, version)
     self.version = version
 
     --- Do not mess with this. But if you do, make sure that all paths are normalized
-    --- via `filesystem.path(2, ...)` and relative to `pkgRoot`.
+    --- via `filesystem.path(2, ...)` and relative to `~PackageBuilder.pkgRoot`.
     ---
     --- @private
     --- @type table<string, string>
@@ -197,8 +197,8 @@ end
 --- @param dst string directory destination, relative to the package root.
 --- @param override boolean? whether to override existing files.
 function ns.PackageBuilder:copyDir(src, dst, override)
-    if type(src) ~= "string" then error("expected src to be a string, got %s", src) end
-    if type(dst) ~= "string" then error("expected dst to be a string, got %s", dst) end
+    if type(src) ~= "string" then error(string.format("expected src to be a string, got %s", src)) end
+    if type(dst) ~= "string" then error(string.format("expected dst to be a string, got %s", dst)) end
 
     src = filesystem.path(self.devRoot, src)
 
@@ -218,8 +218,8 @@ end
 --- @param dst string file destination, relative to the package root.
 --- @param override boolean?
 function ns.PackageBuilder:copyFile(src, dst, override)
-    if type(src) ~= "string" then error("expected src to be a string, got %s", src) end
-    if type(dst) ~= "string" then error("expected dst to be a string, got %s", dst) end
+    if type(src) ~= "string" then error(string.format("expected src to be a string, got %s", src)) end
+    if type(dst) ~= "string" then error(string.format("expected dst to be a string, got %s", dst)) end
 
     src = filesystem.path(self.devRoot, src)
 
@@ -245,8 +245,8 @@ end
 --- @param contents string file contents.
 --- @param override boolean?
 function ns.PackageBuilder:addFile(dst, contents, override)
-    if type(dst) ~= "string" then error("expected dst to be a string, got %s", dst) end
-    if type(contents) ~= "string" then error("expected contents to be a string, got %s", contents) end
+    if type(dst) ~= "string" then error(string.format("expected dst to be a string, got %s", dst)) end
+    if type(contents) ~= "string" then error(string.format("expected contents to be a string, got %s", contents)) end
 
     dst = filesystem.path(2, dst)
 
@@ -266,7 +266,7 @@ end
 ---
 --- @param dst string file destination, relative to the package root.
 --- @param dir string indexed directory root, relative to the package root.
---- @override boolean?
+--- @param override boolean?
 function ns.PackageBuilder:addDirectoryIndex(dst, dir, override)
     local prefix = filesystem.path(2, dir) .. "/"
     local contents = {}

@@ -14,7 +14,7 @@ local defer = require "ammcore.defer"
 --- @class ammgui._impl.component.component
 local ns = {}
 
-local logger = log.Logger:New()
+local logger = log.getLogger()
 
 local function runEventHandler(handler, ...)
     local result = nil
@@ -186,13 +186,13 @@ end
 function ns.Component:onMouseEnter(pos, modifiers)
     self:setPseudoclass("hover")
     if self._onMouseEnterHandler then
-        runEventHandler(self._onMouseEnterHandler, pos, modifiers) --[[ @as boolean ]]
+        runEventHandler(self._onMouseEnterHandler, pos, modifiers) --[[@as boolean]]
     end
 end
 
 function ns.Component:onMouseMove(pos, modifiers, propagate)
     if propagate and self._onMouseMoveHandler then
-        propagate = runEventHandler(self._onMouseMoveHandler, pos, modifiers) --[[ @as boolean ]]
+        propagate = runEventHandler(self._onMouseMoveHandler, pos, modifiers) --[[@as boolean]]
         if propagate == nil then propagate = true end
     end
     return propagate
@@ -201,13 +201,13 @@ end
 function ns.Component:onMouseExit(pos, modifiers)
     self:unsetPseudoclass("hover")
     if self._onMouseExitHandler then
-        runEventHandler(self._onMouseExitHandler, pos, modifiers) --[[ @as boolean ]]
+        runEventHandler(self._onMouseExitHandler, pos, modifiers) --[[@as boolean]]
     end
 end
 
 function ns.Component:onMouseDown(pos, modifiers, propagate)
     if propagate and self._onMouseDownHandler then
-        propagate = runEventHandler(self._onMouseDownHandler, pos, modifiers) --[[ @as boolean ]]
+        propagate = runEventHandler(self._onMouseDownHandler, pos, modifiers) --[[@as boolean]]
         if propagate == nil then propagate = true end
     end
     return propagate
@@ -215,7 +215,7 @@ end
 
 function ns.Component:onMouseUp(pos, modifiers, propagate)
     if propagate and self._onMouseUpHandler then
-        propagate = runEventHandler(self._onMouseUpHandler, pos, modifiers) --[[ @as boolean ]]
+        propagate = runEventHandler(self._onMouseUpHandler, pos, modifiers) --[[@as boolean]]
         if propagate == nil then propagate = true end
     end
     return propagate
@@ -223,7 +223,7 @@ end
 
 function ns.Component:onClick(pos, modifiers, propagate)
     if propagate and self._onClickHandler then
-        propagate = runEventHandler(self._onClickHandler, pos, modifiers) --[[ @as boolean ]]
+        propagate = runEventHandler(self._onClickHandler, pos, modifiers) --[[@as boolean]]
         if propagate == nil then propagate = true end
     end
     return propagate
@@ -231,7 +231,7 @@ end
 
 function ns.Component:onMouseWheel(pos, delta, modifiers, propagate)
     if propagate and self._onMouseWheelHandler then
-        propagate = runEventHandler(self._onMouseWheelHandler, pos, delta, modifiers) --[[ @as boolean ]]
+        propagate = runEventHandler(self._onMouseWheelHandler, pos, delta, modifiers) --[[@as boolean]]
         if propagate == nil then propagate = true end
     end
     return propagate

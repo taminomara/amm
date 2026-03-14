@@ -1,10 +1,9 @@
+--- @namespace ammgui._impl.context.sync
+
 local class = require "ammcore.class"
 
 --- Synchronization context, keeps track of outdated functional components
 --- and their children.
----
---- !doctype module
---- @class ammgui._impl.context.sync
 local ns = {}
 
 --- Synchronization context, keeps track of outdated functional components
@@ -23,35 +22,26 @@ local ns = {}
 --- of the component that created it, and push it onto the stack, thus replacing
 --- the current ``outdated`` flag.
 ---
---- @class ammgui._impl.context.sync.Context: ammcore.class.Base
+--- @class Context: ammcore.class.Base
 ns.Context = class.create("Context")
 
 --- @param earlyRefreshEvent ammcore.promise.Event
----
---- !doctype classmethod
---- @generic T: ammgui._impl.context.sync.Context
---- @param self T
---- @return T
-function ns.Context:New(earlyRefreshEvent)
-    self = class.Base.New(self)
-
+function ns.Context:__init(earlyRefreshEvent)
     --- @private
     --- @type ammcore.promise.Event
     self._earlyRefreshEvent = earlyRefreshEvent
 
     --- @private
-    --- @type { outdated: boolean, children: ammgui.dom.Node[] }[]
+    --- @type { outdated: boolean, children: ammgui.component.functional.FunctionalChild[]? }[]
     self._outdatedStack = {}
 
     --- @private
-    --- @type table<ammgui.dom.Node, boolean>
+    --- @type table<ammgui.component.functional.FunctionalChild, boolean>
     self._children = {}
 
     --- @private
     --- @type table<ammgui._impl.component.provider.Provider, any>
     self._rendered = {}
-
-    return self
 end
 
 --- Check if functional components at this level are out of date.
@@ -70,7 +60,7 @@ function ns.Context:isOutdated()
 end
 
 --- @param outdated boolean
---- @param children ammgui.dom.ListNode?
+--- @param children ammgui.component.functional.FunctionalChild[]?
 function ns.Context:pushComponent(outdated, children)
     local isParentOutdated = self:isOutdated()
     local childrenAddedByThisComponent = {}
@@ -96,13 +86,13 @@ end
 function ns.Context:popComponent()
     if #self._outdatedStack > 0 then
         local data = table.remove(self._outdatedStack)
-        for _, child in ipairs(data.children) do
+        for _, child in ipairs(data.children or {}) do
             self._children[child] = nil
         end
     end
 end
 
---- @param children ammgui.dom.BaseNode?
+--- @param children ammgui.component.functional.FunctionalChild
 function ns.Context:pushChildren(children)
     local outdated = self._children[children]
     if outdated == nil then
@@ -141,7 +131,7 @@ end
 --- @param component ammgui._impl.component.provider.Provider
 --- @return any
 function ns.Context:getRendered(component)
-    return assert(self._rendered[component], "not rendered")
+    return assert(self._rendered[component])
 end
 
 return ns

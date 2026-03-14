@@ -1,24 +1,23 @@
+--- @namespace ammgui.component.fragment
+
 local fragmentBackend = require "ammgui._impl.backend.fragment"
 local fun = require "ammcore.fun"
 
 --- Component that represents a list of other components without an enclosing DOM node.
----
---- !doctype module
---- @class ammgui.component.fragment
 local ns = {}
 
 --- Parameters for a fragment component.
 ---
 --- See `fragment` for details.
 ---
---- @class ammgui.component.fragment.FragmentParams: ammgui.component.Params
+--- @class FragmentParams: ammgui.component.Params
 --- @field [integer] ammgui.component.Any Children.
 
 --- Component that represents a list of other components without an enclosing DOM node.
 ---
 --- See `fragment` for details.
 ---
---- @class ammgui.component.fragment.Fragment: ammgui.component.fragment.FragmentParams, ammgui.component.Component
+--- @class Fragment: FragmentParams, ammgui.component.Component
 --- @field package _isComponent true
 --- @field package _backend ammgui._impl.backend.fragment.FragmentComponent
 
@@ -76,12 +75,12 @@ local ns = {}
 ---        dom.p { "All of them will end up in a fragment." }
 ---    }
 ---
---- @param params ammgui.component.fragment.FragmentParams
---- @return ammgui.component.fragment.Fragment
+--- @param params FragmentParams
+--- @return Fragment
 function ns.fragment(params)
     -- Note: we don't modify `params` in-place because it's a common pattern to pass
     -- functional component's params into `fragment`.
-    local component = fun.a.copy(params) --[[ @as ammgui.component.fragment.Fragment ]]
+    local component = fun.a.copy(params --[[@as ammgui.component.Any[] ]]) --[[@as Fragment]]
     component._isComponent = true
     component._backend = fragmentBackend.fragmentComponent
     component.key = params.key
@@ -124,9 +123,9 @@ end
 --- @generic T
 --- @param arr T[] array to be mapped.
 --- @param fn fun(x: T, i: number): ammgui.component.Any|nil mapper.
---- @return ammgui.component.fragment.Fragment
+--- @return Fragment
 function ns.map(arr, fn)
-    local component = fun.a.map(arr, fn) --[[ @as ammgui.component.fragment.Fragment ]]
+    local component = fun.a.map(arr, fn) --[[@as Fragment]]
     component._isComponent = true
     component._backend = fragmentBackend.fragmentComponent
     return component

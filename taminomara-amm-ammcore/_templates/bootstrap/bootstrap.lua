@@ -62,7 +62,6 @@ function api.main(config)
         error(string.format("config.srvRoot is not a directory: %s", config.srvRoot))
     end
 
-    ---@diagnostic disable-next-line: inject-field
     config.eepromVersion = "bootstrap"
 
     local code, realPath = assert(

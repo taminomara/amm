@@ -9,11 +9,11 @@ Vec2 = vec.Vec2
 event.ignoreAll()
 event.clear()
 
--- log.Logger:New("ammgui"):setLevel(0)
+-- log.getLogger("ammgui"):setLevel(0)
 
-local gpu = assert(computer.getPCIDevices(classes.FINComputerGPUT2)[1]) --[[ @as FINComputerGPUT2 ]]
-local screen = assert(computer.getPCIDevices(classes.Build_ScreenDriver_C)[1]) --[[ @as Build_ScreenDriver_C ]]
--- local screen = assert(component.proxy("C81DA9E4492C2B7BB08C89BD7D585B4D")) --[[ @as FINComputerScreen ]]
+local gpu = assert(computer.getPCIDevices(classes.FINComputerGPUT2)[1]) --[[@as FINComputerGPUT2]]
+local screen = assert(computer.getPCIDevices(classes.Build_ScreenDriver_C)[1]) --[[@as Build_ScreenDriver_C]]
+-- local screen = assert(component.proxy("C81DA9E4492C2B7BB08C89BD7D585B4D")) --[[@as FINComputerScreen]]
 local _ = gpu:bindScreen(screen)
 
 computer.promote()

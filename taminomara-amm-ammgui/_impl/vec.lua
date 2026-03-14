@@ -1,9 +1,6 @@
 local class = require "ammcore.class"
 
 --- Vector implementation.
----
---- !doctype module
---- @class ammgui._impl.vec
 local ns = {}
 
 --- A pure lua implementation of vector with two coordinates.
@@ -17,22 +14,24 @@ local ns = {}
 --- - multiplying, dividing by constant.
 ---
 --- @class ammgui.Vec2: ammcore.class.Base, Vector2D
+--- @operator add(ammgui.Vec2, ammgui.Vec2): ammgui.Vec2
+--- @operator sub(ammgui.Vec2, ammgui.Vec2): ammgui.Vec2
+--- @operator mul(ammgui.Vec2, number): ammgui.Vec2
+--- @operator div(ammgui.Vec2, number): ammgui.Vec2
+--- @operator idiv(ammgui.Vec2, number): ammgui.Vec2
+--- @operator unm(ammgui.Vec2): ammgui.Vec2
+--- @operator eq(ammgui.Vec2, ammgui.Vec2): boolean
 ns.Vec2 = class.create("Vec2")
 
 --- !doctype classmethod
 --- @param x number
 --- @param y number
---- @return ammgui.Vec2
-function ns.Vec2:New(x, y)
-    self = class.Base.New(self)
-
+function ns.Vec2:__init(x, y)
     --- @type number
     self.x = x
 
     --- @type number
     self.y = y
-
-    return self
 end
 
 --- Create a vector from table in-place.
@@ -52,31 +51,31 @@ end
 --- @param t Vector2D
 --- @return ammgui.Vec2
 function ns.Vec2:FromV2(t)
-    return ns.Vec2:New(t.x, t.y)
+    return ns.Vec2(t.x, t.y)
 end
 
 function ns.Vec2.__add(lhs, rhs)
-    return ns.Vec2:New(lhs.x + rhs.x, lhs.y + rhs.y)
+    return ns.Vec2(lhs.x + rhs.x, lhs.y + rhs.y)
 end
 
 function ns.Vec2.__sub(lhs, rhs)
-    return ns.Vec2:New(lhs.x - rhs.x, lhs.y - rhs.y)
+    return ns.Vec2(lhs.x - rhs.x, lhs.y - rhs.y)
 end
 
 function ns.Vec2.__mul(lhs, rhs)
-    return ns.Vec2:New(lhs.x * rhs, lhs.y * rhs)
+    return ns.Vec2(lhs.x * rhs, lhs.y * rhs)
 end
 
 function ns.Vec2.__div(lhs, rhs)
-    return ns.Vec2:New(lhs.x / rhs, lhs.y / rhs)
+    return ns.Vec2(lhs.x / rhs, lhs.y / rhs)
 end
 
 function ns.Vec2.__idiv(lhs, rhs)
-    return ns.Vec2:New(lhs.x // rhs, lhs.y // rhs)
+    return ns.Vec2(lhs.x // rhs, lhs.y // rhs)
 end
 
 function ns.Vec2.__unm(lhs)
-    return ns.Vec2:New(-lhs.x, -lhs.y)
+    return ns.Vec2(-lhs.x, -lhs.y)
 end
 
 function ns.Vec2.__eq(lhs, rhs)

@@ -22,6 +22,17 @@
 -- SOFTWARE.
 --
 
+--- @diagnostic disable: need-check-nil
+
+--- TODO: use this
+--- @alias JsonValue
+--- | integer
+--- | number
+--- | string
+--- | ammcore.class.Base -- TODO!
+--- | JsonValue[]
+--- | table<string, JsonValue>
+
 local json = { _version = "0.1.2" }
 
 -------------------------------------------------------------------------------
@@ -126,8 +137,10 @@ encode = function(val, stack)
 end
 
 
+--- @param val any
+--- @return string
 function json.encode(val)
-  return (encode(val))
+  return assert(encode(val))
 end
 
 -------------------------------------------------------------------------------
@@ -366,6 +379,8 @@ parse = function(str, idx)
 end
 
 
+--- @param str string
+--- @return any
 function json.decode(str)
   if type(str) ~= "string" then
     error("expected argument of type string, got " .. type(str), 0)

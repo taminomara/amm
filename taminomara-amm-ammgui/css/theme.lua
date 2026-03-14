@@ -1,11 +1,10 @@
+--- @namespace ammgui.css.theme
+
 local stylesheet = require "ammgui.css.stylesheet"
 local class = require "ammcore.class"
 local u = require "ammgui.css.units"
 
 --- Pre-defined themes.
----
---- !doctype module
---- @class ammgui.css.theme
 local ns = {}
 
 local DEFAULT_COLORS = {
@@ -45,17 +44,12 @@ local DEFAULT_COLORS = {
 
 --- Theme stylesheet.
 ---
---- @class ammgui.css.theme.Theme: ammgui.css.stylesheet.Stylesheet
+--- @class Theme: ammgui.css.stylesheet.Stylesheet
 ns.Theme = class.create("Theme", stylesheet.Stylesheet)
 
 --- @param theme table<string, Color | string>
----
---- !doctype classmethod
---- @generic T: ammgui.css.theme.Theme
---- @param self T
---- @return T
 function ns.Theme:New(theme)
-    self = stylesheet.Stylesheet.New(self, -1)
+    stylesheet.Stylesheet.__init(self, -1)
 
     --- Theme colors.
     ---
@@ -67,8 +61,6 @@ function ns.Theme:New(theme)
     for k, v in pairs(theme) do self.theme[k:lower()] = v end
 
     self:_setupDefaultRules()
-
-    return self
 end
 
 function ns.Theme:_setupDefaultRules()
@@ -266,7 +258,7 @@ end
 --- System styles.
 ---
 --- These styles are always present in the system. They can't be disabled or changed.
-ns.SYSTEM = stylesheet.Stylesheet:New(1000)
+ns.SYSTEM = stylesheet.Stylesheet(1000)
     :addRule {
         ":root",
         color = "canvastext",

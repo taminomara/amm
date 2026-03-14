@@ -125,7 +125,7 @@ end
 --- @param fn fun(x: T, i: number): U mapper.
 --- @return U[] mapped initial array type-casted to ``U[]``.
 function ns.mapInPlace(arr, fn)
-    local to
+    local to = 0
     for i, v in ipairs(arr) do
         local m = fn(v, i)
         if m ~= nil then

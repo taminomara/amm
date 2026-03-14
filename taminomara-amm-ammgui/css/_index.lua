@@ -1,4 +1,6 @@
+--- @namespace ammgui.css
+
 --- CSS and themes.
----
---- !doctype module
---- @class ammgui.css
+local ns = {}
+
+return ns

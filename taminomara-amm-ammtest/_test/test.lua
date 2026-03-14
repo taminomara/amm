@@ -7,7 +7,7 @@ asserts:case("assertError throws matches", function()
 end)
 
 asserts:case("assertError params", function()
-    local got
+    local got --- @type any[]
     test.assertError(function(...)
         got = { ... }; error("!!!")
     end, { "foo", "bar" }, "!!!")

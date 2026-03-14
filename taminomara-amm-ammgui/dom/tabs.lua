@@ -8,7 +8,7 @@ local log = require "ammcore.log"
 --- @class ammgui.dom.tabs
 local ns = {}
 
-local logger = log.Logger:New()
+local logger = log.getLogger()
 
 --- @class ammgui.dom.tabs.Tab: ammgui.dom.FunctionalParamsWithChildren
 --- @field title ammgui.dom.AnyNode

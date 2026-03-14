@@ -1,3 +1,5 @@
+--- @using ammgui._impl.backend.functional
+
 local class = require "ammcore.class"
 local bootloader = require "ammcore.bootloader"
 local fun = require "ammcore.fun"
@@ -5,31 +7,23 @@ local log = require "ammcore.log"
 local eventListener = require "ammgui._impl.eventListener"
 
 --- Functional components API.
----
---- !doctype module
---- @class ammgui.func
 local ns = {}
 
-local logger = log.Logger:New()
+local logger = log.getLogger()
 
 --- Reference to an arbitrary object. See `Hooks.useRef` for details.
 ---
---- @class ammgui.Ref<T>: ammcore.class.Base, { current: T }
+--- @class ammgui.Ref<T>: ammcore.class.Base
+--- @field current T? Current referenced value.
 ns.Ref = class.create("Ref")
 
---- !doctype classmethod
 --- @generic T
 --- @param initial T
---- @return ammgui.Ref<T>
-function ns.Ref:New(initial)
-    self = class.Base.New(self)
-
-    --- Current referenced value.
+function ns.Ref:__init(initial)
     self.current = initial
-
-    return self
 end
 
+--- @param default any
 local function evalDefault(default)
     if type(default) == "function" then
         return default()
@@ -38,101 +32,55 @@ local function evalDefault(default)
     end
 end
 
---- Hooks provider for functional components.
+--- Synchronization context.
 ---
 --- @class ammgui.Context: ammcore.class.Base
 ns.Context = class.create("Context")
 
---- @param ctx ammgui._impl.context.sync.Context
----
---- !doctype classmethod
---- @generic T: ammgui.Context
---- @param self T
---- @return T
-function ns.Context:New(ctx)
-    self = class.Base.New(self)
+--- @param backend ContextBackend
+function ns.Context:__init(backend)
+    --- @private
+    --- @type ContextBackend
+    self._backend = backend
 
     --- @private
-    --- @type ammgui._impl.context.sync.Context
-    self._context = ctx
-
-    --- @private
-    --- @type table<string | number, any>
-    self._state = {}
-
-    --- @package
-    --- @type integer
-    self._counter = 1
-
-    --- @private
-    --- @type integer?
-    self._prevCounter = nil
-
-    --- @package
     --- @type boolean
-    self._stateChanged = true
-
-    --- @package
-    --- @type boolean
-    self._doingSync = false
-
-    --- @private
-    --- @type integer[]
-    self._outdatedEffects = {}
-
-    return self
-end
-
---- @package
-function ns.Context:_beforeSync()
     self._doingSync = true
-    self._counter = 1
-    self._stateChanged = false
-end
 
---- @package
---- @param func function
-function ns.Context:_afterSync(func)
-    self._doingSync = false
-    if self._prevCounter and self._counter ~= self._prevCounter then
-        logger:warning(
-            "Number of hooks used in this sync (%s) doesn't match number of hooks used in previous sync (%s). \n\z
-            This might indicate that you're creating hooks in an if statement or in a loop; \n\z
-            only create hooks at the beginning of your functional component's body. \n\z
-            if you need to create hooks conditionally, split your functional component \n\z
-            into smaller pieces. \n\z
-            \nat %s",
-            self._counter - 1,
-            self._prevCounter - 1,
-            bootloader.getLoc(func)
-        )
-    end
-    self._prevCounter = self._counter
-end
+    --- @private
+    --- @type integer
+    self._index = 0
 
---- @package
-function ns.Context:_runEffects()
-    for _, idx in ipairs(self._outdatedEffects) do
-        self._state[idx][3] = self._state[idx][2](table.unpack(self._state[idx][1]))
-    end
-    self._outdatedEffects = {}
+    --- @private
+    --- @type (PendingEffect | PendingEffectEvent)[]
+    self._pendingEffects = {}
 end
 
 function ns.Context:_getIdx()
-    local idx = self._counter
-    self._counter = self._counter + 1
+    local idx = self._index
+    self._index = self._index + 1
     return idx
 end
 
---- @package
-function ns.Context:_cleanUpEffects()
-    for i = #self._state, 1, -1 do
-        local state = self._state[i]
-        if state[#state] == "effect" and state[3] then
-            state[3]()
-        end
-    end
-end
+-- --- @package
+-- --- @param func function
+-- function ns.Context:_afterSync(func)
+--     self._doingSync = false
+--     if self._prevCounter and self._counter ~= self._prevCounter then
+--         logger:warning(
+--             "Number of hooks used in this sync (%s) doesn't match number of hooks used in previous sync (%s). \n\z
+--             This might indicate that you're creating hooks in an if statement or in a loop; \n\z
+--             only create hooks at the beginning of your functional component's body. \n\z
+--             if you need to create hooks conditionally, split your functional component \n\z
+--             into smaller pieces. \n\z
+--             \nat %s",
+--             self._counter - 1,
+--             self._prevCounter - 1,
+--             bootloader.getLoc(func)
+--         )
+--     end
+--     self._prevCounter = self._counter
+-- end
 
 --- Request GUI update.
 ---
@@ -143,8 +91,8 @@ end
 --- as that may lead to perpetual updates. Prefer using other hooks,
 --- such as `useState`, to manage updates for you.
 function ns.Context:requestUpdate()
-    self._stateChanged = true
-    self._context:requestEarlyRefresh()
+    self._backend.stateChanged = true
+    self._backend.earlyRefreshEvent:set()
 end
 
 --- Use a stateful hook.
@@ -160,20 +108,23 @@ function ns.Context:useState(default)
     self:_checkInComponentBody()
 
     local idx = self:_getIdx()
+    local backend = self._backend
 
-    self._state[idx] = self._state[idx] or {
-        evalDefault(default),
-        function(value)
-            self:_checkNotInComponentBody()
-            self._state[idx][1] = value
-            self:requestUpdate()
+    local handle
+    handle = backend.asState(idx, backend.handles[idx]) or {
+        kind = "state",
+        value = evalDefault(default),
+        set = function(value)
+            if value ~= handle.value then
+                handle.value = value
+                backend.stateChanged = true
+                backend.earlyRefreshEvent:set()
+            end
         end,
-        "state",
     }
-    self:_checkKind(idx, "state")
+    backend.handles[idx] = handle
 
-    ---@diagnostic disable-next-line: redundant-return-value
-    return table.unpack(self._state[idx], 1, 2)
+    return handle.value, handle.set
 end
 
 --- Use a reducer hook.
@@ -191,23 +142,25 @@ function ns.Context:useReducer(default, reducer)
     self:_checkInComponentBody()
 
     local idx = self:_getIdx()
+    local backend = self._backend
 
-    self._state[idx] = self._state[idx] or {
-        evalDefault(default),
-        function(...)
-            self:_checkNotInComponentBody()
-            self._state[idx][1] = reducer(
-                self._state[idx][1],
-                ...
-            )
-            self:requestUpdate()
+    local handle
+    handle = backend.asReducer(idx, backend.handles[idx]) or {
+        kind = "reducer",
+        value = evalDefault(default),
+        set = function(...)
+            local value = handle.reducer(handle.value, ...)
+            if value ~= handle.value then
+                handle.value = value
+                backend.stateChanged = true
+                backend.earlyRefreshEvent:set()
+            end
         end,
-        "reducer",
+        reducer = reducer
     }
-    self:_checkKind(idx, "reducer")
+    backend.handles[idx] = handle
 
-    ---@diagnostic disable-next-line: redundant-return-value
-    return table.unpack(self._state[idx], 1, 2)
+    return handle.value, handle.set
 end
 
 --- Use a reference hook.
@@ -228,28 +181,42 @@ function ns.Context:useRef(initial)
     self:_checkInComponentBody()
 
     local idx = self:_getIdx()
+    local backend = self._backend
 
-    self._state[idx] = self._state[idx] or { ns.Ref:New(initial), "ref" }
-    self:_checkKind(idx, "ref")
+    local handle
+    handle = backend.asRef(idx, backend.handles[idx]) or {
+        kind = "ref",
+        ref = ns.Ref(initial) --[[@as ammgui.Ref<any>]],
+    }
+    backend.handles[idx] = handle
 
-    ---@diagnostic disable-next-line: redundant-return-value
-    return table.unpack(self._state[idx], 1, 1)
+    return handle.ref
 end
 
---- @param setup fun(...): fun()?
+--- @param setup fun(): fun()?
 --- @param dependencies any[]?
 function ns.Context:useEffect(setup, dependencies)
     self:_checkInComponentBody()
 
     local idx = self:_getIdx()
+    local backend = self._backend
 
-    self._state[idx] = self._state[idx] or { false, false, false, "effect" }
-    self:_checkKind(idx, "effect")
+    local handle
+    handle = backend.asEffect(idx, backend.handles[idx])
 
-    if not dependencies or not self._state[idx][1] or not fun.t.eq(self._state[idx][1], dependencies) then
-        table.insert(self._outdatedEffects, idx)
-        self._state[idx][1] = dependencies or {}
-        self._state[idx][2] = setup
+    if
+        not handle
+        or not handle.dependencies
+        or not dependencies
+        or not fun.a.eq(handle.dependencies, dependencies)
+    then
+        -- Effect will run when this context is committed.
+        table.insert(self._pendingEffects, {
+            kind = "effect",
+            idx = idx,
+            setup = setup,
+            dependencies = dependencies,
+        })
     end
 end
 
@@ -279,7 +246,7 @@ end
 ---            -- Since we use `params.verbosity` in effect's body, we need to add it
 ---            -- to the list of effect's dependencies. This way, when `params.verbosity`
 ---            -- changes, the effect will run again.
----            params.verbosity
+---            { params.verbosity }
 ---        )
 ---        -- ...
 ---    end)
@@ -329,35 +296,37 @@ end
 --- By using the `useEffectEvent` hook, we can update callback's implementation
 --- without re-initializing the log watcher. Thw ``filter`` function that
 --- we get from `useEffectEvent` will always run the latest callback that was used.
+---
+--- @generic T, R
+--- @param handler fun(...: T...): R...
+--- @return fun(...: T...): R...
 function ns.Context:useEffectEvent(handler)
     self:_checkInComponentBody()
 
     local idx = self:_getIdx()
+    local backend = self._backend
 
-    self._state[idx] = self._state[idx] or {
-        function(...) return self._state[idx][2](...) end,
-        handler,
-        "effectEvent",
+    local handle
+    handle = backend.asEffectEvent(idx, backend.handles[idx]) or {
+        kind = "effect event",
+        fn = function(...)
+            if not handle.handler then
+                error("a function wrapped in useEffectEvent can't be called during rendering", 2)
+            end
+            return handle.handler(...)
+        end
     }
-    self:_checkKind(idx, "effectEvent")
+    backend.handles[idx] = handle
 
-    self._state[idx][2] = handler
-
-    return table.unpack(self._state[idx], 1, 1)
-end
-
-function ns.Context:_checkKind(idx, kind)
-    local values = self._state[idx]
-    if values[#values] ~= kind then
-        error(string.format(
-            "trying to get a %s at index %s, but on previous render %s was %s. \n\z
-            This might indicate that you're creating hooks in an if statement or in a loop; \n\z
-            only create hooks at the beginning of your functional component's body. \n\z
-            if you need to create hooks conditionally, split your functional component \n\z
-            into smaller pieces.",
-            kind, idx, idx, values[idx][#values]
-        ), 3)
+    if handler ~= handle.handler then
+        -- New handle will be set when this context is committed.
+        table.insert(self._pendingEffects, {
+            kind = "effect event",
+            handler = handler,
+        })
     end
+
+    return handle.fn
 end
 
 function ns.Context:_checkInComponentBody()
@@ -373,22 +342,6 @@ function ns.Context:_checkInComponentBody()
     end
 end
 
-function ns.Context:_checkNotInComponentBody()
-    if self._doingSync then
-        logger:warning(
-            "Trying to request an update from functional component's body might cause \n\z
-            frequent re-renders and performance issues. Don't update hook values from \n\z
-            functional component's body. If they depend on component's parameters, \n\z
-            they should be computed from scratch on each render, or passed from outside. \n\z
-            If you have a state that doesn't affect DOM rendering, or you need to cache \n\z
-            values and update them from component's body, save them in a ref instead (see 'useRef'). \n\z
-            If you need to update refs from event handlers or callbacks, call 'requestUpdate' \n\z
-            to manually trigger DOM refresh.",
-            "\nat %s", bootloader.getLoc(3)
-        )
-    end
-end
-
 --- Public API for components.
 ---
 --- Component implementations can potentially change, so you shouldn't rely on them.
@@ -400,17 +353,10 @@ ns.NodeApi = class.create("NodeApi")
 --- @param component ammgui._impl.component.component.Component
 ---
 --- !doctype classmethod
---- @generic T: ammgui.NodeApi
---- @param self T
---- @return T
-function ns.NodeApi:New(component)
-    self = class.Base.New(self)
-
+function ns.NodeApi:__init(component)
     --- @private
     --- @type ammgui._impl.component.component.Component
     self._component = component
-
-    return self
 end
 
 --- Set inline styles defined for this component.
@@ -437,7 +383,7 @@ end
 --- @return ammgui.Vec2
 function ns.NodeApi:getBorderBoxSize()
     local layout = self:_getBlockLayout()
-    return layout and layout.usedLayout.resolvedBorderBoxSize or Vec2:New( 0, 0 )
+    return layout and layout.usedLayout.resolvedBorderBoxSize or Vec2(0, 0)
 end
 
 --- Get calculated size of the component's content box, not including overflow.
@@ -445,7 +391,7 @@ end
 --- @return ammgui.Vec2
 function ns.NodeApi:getContentSize()
     local layout = self:_getBlockLayout()
-    return layout and layout.usedLayout.resolvedContentSize or Vec2:New( 0, 0 )
+    return layout and layout.usedLayout.resolvedContentSize or Vec2(0, 0)
 end
 
 --- Get calculated minimum size of the component's border box.
@@ -466,7 +412,7 @@ end
 --- @return ammgui.Vec2
 function ns.NodeApi:getContentMinSize()
     local layout = self:_getBlockLayout()
-    return Vec2:New(
+    return Vec2(
         layout and layout.horizontalLayout.resolvedContentMinSize or 0,
         layout and layout.verticalLayout.resolvedContentMinSize or 0
     )
@@ -490,12 +436,13 @@ end
 --- @return ammgui.Vec2
 function ns.NodeApi:getContentMaxSize()
     local layout = self:_getBlockLayout()
-    return Vec2:New(
+    return Vec2(
         layout and layout.horizontalLayout.resolvedContentMaxSize or 0,
         layout and layout.verticalLayout.resolvedContentMaxSize or 0
     )
 end
 
+--[[
 --- Base class for canvas implementations.
 ---
 --- Canvas inherits from an event listener. It will be registered automatically
@@ -586,5 +533,6 @@ end
 function ns.CanvasBase:draw(ctx, size)
     error("not implemented")
 end
+]]
 
 return ns

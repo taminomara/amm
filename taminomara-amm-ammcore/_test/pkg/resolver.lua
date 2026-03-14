@@ -27,7 +27,6 @@ function TestProvider:__init(packages)
             )
             pkg.isInstalled = requirements._local and true or false
             if requirements._broken then
-                ---@diagnostic disable-next-line: duplicate-set-field
                 pkg.getRequirements = function() error("broken", 0) end
             end
             for reqName, spec in pairs(requirements) do

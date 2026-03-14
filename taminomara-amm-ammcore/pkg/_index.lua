@@ -256,7 +256,7 @@ end
 --- Check local installation and update it if needed.
 ---
 --- @param updateAll boolean update local packages even if current versions don't conflict with requirements.
---- @returns boolean didUpdate `true` if any packages were updated, and restart is required.
+--- @return boolean didUpdate `true` if any packages were updated, and restart is required.
 function ns.checkAndUpdate(updateAll)
     local provider = ns.getPackageProvider()
     local rootRequirements = ns.gatherRootRequirements(provider)

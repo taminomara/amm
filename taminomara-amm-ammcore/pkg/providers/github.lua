@@ -174,7 +174,7 @@ function ns.GithubProvider:_loadData(user, repo)
         error(string.format("failed fetching package versions: HTTP error %s", res), 0)
     end
 
-    local releases
+    local releases --- @type any[]
     local ok, err = pcall(function() releases = json.decode(releasesTxt) end)
     if not ok then
         error(string.format("failed parsing package versions: %s", err), 0)

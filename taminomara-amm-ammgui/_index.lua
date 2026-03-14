@@ -44,21 +44,17 @@ local devtools = require "ammgui._impl.devtools"
 --- @class ammgui
 local ns = {}
 
-local logger = log.Logger:New()
+local logger = log.getLogger()
 
 ---
 ---
---- @class ammgui.App<T>: ammcore.class.Base, { setData: fun(self: ammgui.App, data: T) }
+--- @class ammgui.App<T>: ammcore.class.Base
 ns.App = class.create("App")
 
 --- !doctype classmethod
---- @generic T: ammgui.dom.FunctionalParams
 --- @param page fun(data: T): ammgui.component.Any
---- @param data `T`
---- @return ammgui.App<T>
-function ns.App:New(gpu, page, data)
-    self = class.Base.New(self)
-
+--- @param data T
+function ns.App:__init(gpu, page, data)
     --- @private
     --- @type FINComputerGPUT2
     self._gpu = gpu
@@ -89,15 +85,13 @@ function ns.App:New(gpu, page, data)
 
     --- @private
     --- @type ammcore.promise.Event
-    self._earlyRefreshEvent = promise.Event:New()
+    self._earlyRefreshEvent = promise.Event()
 
     --- @private
     --- @type ammcore.promise.Event
-    self._stoppedEvent = promise.Event:New()
+    self._stoppedEvent = promise.Event()
     self._stoppedEvent:set()
 
-    return self
-end
 
 --- Add a stylesheet to this app.
 ---
@@ -155,7 +149,7 @@ function ns.App:start()
 
     --- @private
     --- @type ammgui._impl.context.render.Context
-    self._context = render.Context:New(self._gpu, self._earlyRefreshEvent)
+    self._context = render.Context(self._gpu, self._earlyRefreshEvent)
 
     --- @private
     --- @type ammgui.viewport.Window
@@ -206,7 +200,7 @@ function ns.App:start()
 
     --- @private
     --- @type ammgui.eventManager.EventManager
-    self._eventManager = eventManager.EventManager:New()
+    self._eventManager = eventManager.EventManager()
 
     --- @private
     --- @type boolean
@@ -290,11 +284,11 @@ function ns.App:_run()
             end
             do
                 local _ <close> = tracy.zoneScopedN("AmmGui/Tick/Update")
-                self._rootWindow:update(Vec2:New( 0, 0 ), size)
+                self._rootWindow:update(Vec2( 0, 0 ), size)
             end
             do
                 local _ <close> = tracy.zoneScopedN("AmmGui/Tick/Draw")
-                self._rootWindow:draw(Vec2:New( 0, 0 ), size)
+                self._rootWindow:draw(Vec2( 0, 0 ), size)
             end
             do
                 local _ <close> = tracy.zoneScopedN("AmmGui/Tick/Finalize")
@@ -311,7 +305,7 @@ function ns.App:_run()
             return
         end
 
-        eventFt = eventFt or self._queue:waitFor({}) --[[ @as Future ]]
+        eventFt = eventFt or self._queue:waitFor({}) --[[@as Future]]
         local e = future.any(
             eventFt,
             -- future.sleep(self._refreshRate / 1000),

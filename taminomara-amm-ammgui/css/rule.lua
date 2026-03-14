@@ -1,7 +1,6 @@
+--- @namespace ammgui.css.rule
+
 --- A CSS rule.
----
---- !doctype module
---- @class ammgui.css.rule
 local ns = {}
 
 --- .. dropdown:: Common CSS values
@@ -15,7 +14,7 @@ local ns = {}
 ---       * - ``"initial"``
 ---         - Use initial value.
 
---- @alias ammgui.css.rule.GlobalValue
+--- @alias GlobalValue
 --- |"unset"
 --- |"inherit"
 --- |"initial"
@@ -35,15 +34,15 @@ local ns = {}
 ---       * - ``"currentBackgroundColor"``
 ---         - Use value from `~Rule.backgroundColor`.
 
---- @alias ammgui.css.rule.ColorValue
+--- @alias ColorValue
 --- |Color
 --- |string
 --- |"transparent"
 --- |"currentcolor"
 --- |"currentbackgroundcolor"
---- |ammgui.css.rule.GlobalValue
+--- |GlobalValue
 
---- @alias ammgui.css.rule.Unit
+--- @alias Unit
 --- |"px"
 --- |"pt"
 --- |"pc"
@@ -111,8 +110,8 @@ local ns = {}
 ---           width or height; for `lineHeight`, percentages refer to `fontSize`,
 ---           and for `fontSize` itself, percentages refer to the parent's node `fontSize`.
 
---- @alias ammgui.css.rule.LengthValueWithUnit
---- |[number, ammgui.css.rule.Unit]
+--- @alias LengthValueWithUnit
+--- |[number, Unit]
 
 --- .. dropdown:: Length values
 ---
@@ -123,20 +122,20 @@ local ns = {}
 ---       * - `number`
 ---         - Treated as ``px``.
 
---- @alias ammgui.css.rule.LengthValue
+--- @alias LengthValue
 --- |number
---- |ammgui.css.rule.LengthValueWithUnit
---- |ammgui.css.rule.GlobalValue
+--- |LengthValueWithUnit
+--- |GlobalValue
 
---- @alias ammgui.css.rule.NumberValue
+--- @alias NumberValue
 --- |number
---- |ammgui.css.rule.GlobalValue
+--- |GlobalValue
 
 --- A single CSS rule, combines style settings and selectors.
 ---
 --- !doc inherited-members
 --- !doc exclude-members: New
---- @class ammgui.css.rule.Rule
+--- @class Rule
 --- @field [integer] string Selectors for matching DOM nodes.
 ns.Rule = {}
 
@@ -147,20 +146,20 @@ ns.Rule.loc = nil
 
 --- A catch-all property, allows resetting values for all other properties.
 ---
---- @type ammgui.css.rule.GlobalValue?
+--- @type GlobalValue?
 ns.Rule.all = nil
 
---- @alias ammgui.css.rule.DisplayValue
+--- @alias DisplayValue
 --- |"inline"
 --- |"inline-block"
 --- |"none"
 --- |"block"
 --- |"flex"
---- |ammgui.css.rule.GlobalValue
+--- |GlobalValue
 
 --- Controls layout algorithm used to render the element.
 ---
---- @type ammgui.css.rule.DisplayValue?
+--- @type DisplayValue?
 ns.Rule.display = nil
 
 --- Shorthand to set `fontSize`, `lineHeight`, and `fontFamily` at once.
@@ -171,21 +170,18 @@ ns.Rule.display = nil
 --- If given an array of three values, first is assigned to `fontSize`,
 --- second to `lineHeight`, and third to `fontFamily`.
 ---
---- @type
---- | [ammgui.css.rule.LengthValue, ammgui.css.rule.FontFamily]
---- | [ammgui.css.rule.LengthValue, ammgui.css.rule.LineHeight, ammgui.css.rule.FontFamily]
---- | nil
+--- @type [LengthValue, FontFamily] | [LengthValue, LineHeight, FontFamily] | nil
 ns.Rule.font = nil
 
 --- Font size for any text in this DOM node.
 ---
---- @type ammgui.css.rule.LengthValue?
+--- @type LengthValue?
 ns.Rule.fontSize = nil
 
---- @alias ammgui.css.rule.FontFamily
+--- @alias FontFamily
 --- |"normal"
 --- |"monospace"
---- |ammgui.css.rule.GlobalValue
+--- |GlobalValue
 
 --- Font that is used for any text in this DOM node.
 ---
@@ -200,14 +196,14 @@ ns.Rule.fontSize = nil
 ---
 ---    Custom fonts are not supported.
 ---
---- @type ammgui.css.rule.FontFamily?
+--- @type FontFamily?
 ns.Rule.fontFamily = nil
 
---- @alias ammgui.css.rule.LineHeight
+--- @alias LineHeight
 --- |"normal"
 --- |number
---- |ammgui.css.rule.LengthValueWithUnit
---- |ammgui.css.rule.GlobalValue
+--- |LengthValueWithUnit
+--- |GlobalValue
 
 --- Height of a single line of text.
 ---
@@ -226,10 +222,10 @@ ns.Rule.fontFamily = nil
 ---         - Scaling factor for `fontSize`, i.e. line height is calculated
 ---           as ``lineHeight * fontSize``.
 ---
---- @type ammgui.css.rule.LineHeight?
+--- @type LineHeight?
 ns.Rule.lineHeight = nil
 
---- @type ammgui.css.rule.ColorValue?
+--- @type ColorValue?
 ns.Rule.color = nil
 
 --- Represents values for `~Rule.textWrapMode` property.
@@ -239,21 +235,21 @@ ns.Rule.color = nil
 --- - ``"wrap"``: text is wrapped on whitespaces and after dashes;
 --- - ``"nowrap"``: text is not wrapped.
 
---- @alias ammgui.css.rule.TextWrapModeValue
+--- @alias TextWrapModeValue
 --- |"wrap"
 --- |"nowrap"
---- |ammgui.css.rule.GlobalValue
+--- |GlobalValue
 
---- @type ammgui.css.rule.TextWrapModeValue?
+--- @type TextWrapModeValue?
 ns.Rule.textWrapMode = nil
 
---- @type ammgui.css.rule.ColorValue?
+--- @type ColorValue?
 ns.Rule.backgroundColor = nil
 
---- @alias ammgui.css.rule.MarginValue
---- |ammgui.css.rule.LengthValue
+--- @alias MarginValue
+--- |LengthValue
 --- |"auto"
---- |ammgui.css.rule.GlobalValue
+--- |GlobalValue
 
 --- Shorthand to set `marginTop`, `marginRight`, `marginBottom`, and `marginLeft`
 --- at once.
@@ -270,28 +266,22 @@ ns.Rule.backgroundColor = nil
 --- If given an array of four values, sets `marginTop`, `marginRight`,
 --- `marginBottom`, and `marginLeft` respectively.
 ---
---- @type
---- | ammgui.css.rule.MarginValue
---- | [ammgui.css.rule.MarginValue]
---- | [ammgui.css.rule.MarginValue, ammgui.css.rule.MarginValue]
---- | [ammgui.css.rule.MarginValue, ammgui.css.rule.MarginValue, ammgui.css.rule.MarginValue]
---- | [ammgui.css.rule.MarginValue, ammgui.css.rule.MarginValue, ammgui.css.rule.MarginValue, ammgui.css.rule.MarginValue]
---- | nil
+--- @type MarginValue | [MarginValue] | [MarginValue, MarginValue] | [MarginValue, MarginValue, MarginValue] | [MarginValue, MarginValue, MarginValue, MarginValue] | nil
 ns.Rule.margin = nil
 
---- @type ammgui.css.rule.MarginValue?
+--- @type MarginValue?
 ns.Rule.marginTop = nil
 
---- @type ammgui.css.rule.MarginValue?
+--- @type MarginValue?
 ns.Rule.marginLeft = nil
 
---- @type ammgui.css.rule.MarginValue?
+--- @type MarginValue?
 ns.Rule.marginRight = nil
 
---- @type ammgui.css.rule.MarginValue?
+--- @type MarginValue?
 ns.Rule.marginBottom = nil
 
---- @alias ammgui.css.rule.MarginTrimValue
+--- @alias MarginTrimValue
 --- |"none"
 --- |"block"
 --- |"block-start"
@@ -299,7 +289,7 @@ ns.Rule.marginBottom = nil
 --- |"inline"
 --- |"inline-start"
 --- |"inline-end"
---- |ammgui.css.rule.GlobalValue
+--- |GlobalValue
 
 --- Controls trimming of margins of child elements.
 ---
@@ -317,7 +307,7 @@ ns.Rule.marginBottom = nil
 --- - ``"inline-end"``: inline-end (right) margin of the last inline element
 ---   is trimmed to zero;
 ---
---- @type ammgui.css.rule.MarginTrimValue?
+--- @type MarginTrimValue?
 ns.Rule.marginTrim = nil
 
 --- Shorthand to set `paddingTop`, `paddingRight`, `paddingBottom`, and `paddingLeft`
@@ -335,34 +325,28 @@ ns.Rule.marginTrim = nil
 --- If given an array of four values, sets `paddingTop`, `paddingRight`,
 --- `paddingBottom`, and `paddingLeft` respectively.
 ---
---- @type
---- | ammgui.css.rule.LengthValue
---- | [ammgui.css.rule.LengthValue]
---- | [ammgui.css.rule.LengthValue, ammgui.css.rule.LengthValue]
---- | [ammgui.css.rule.LengthValue, ammgui.css.rule.LengthValue, ammgui.css.rule.LengthValue]
---- | [ammgui.css.rule.LengthValue, ammgui.css.rule.LengthValue, ammgui.css.rule.LengthValue, ammgui.css.rule.LengthValue]
---- | nil
+--- @type LengthValue | [LengthValue] | [LengthValue, LengthValue] | [LengthValue, LengthValue, LengthValue] | [LengthValue, LengthValue, LengthValue, LengthValue] | nil
 ns.Rule.padding = nil
 
---- @type ammgui.css.rule.LengthValue?
+--- @type LengthValue?
 ns.Rule.paddingTop = nil
 
---- @type ammgui.css.rule.LengthValue?
+--- @type LengthValue?
 ns.Rule.paddingLeft = nil
 
---- @type ammgui.css.rule.LengthValue?
+--- @type LengthValue?
 ns.Rule.paddingRight = nil
 
---- @type ammgui.css.rule.LengthValue?
+--- @type LengthValue?
 ns.Rule.paddingBottom = nil
 
---- @type ammgui.css.rule.LengthValue?
+--- @type LengthValue?
 ns.Rule.outlineRadius = nil
 
---- @type ammgui.css.rule.LengthValue?
+--- @type LengthValue?
 ns.Rule.outlineWidth = nil
 
---- @type ammgui.css.rule.ColorValue?
+--- @type ColorValue?
 ns.Rule.outlineTint = nil
 
 --- Shorthand to set `rowGap` and `columnGap` at once.
@@ -371,11 +355,7 @@ ns.Rule.outlineTint = nil
 ---
 --- If given an array of two values, sets them to `rowGap` and `columnGap` respectively.
 ---
---- @type
---- | ammgui.css.rule.GapValue
---- | [ammgui.css.rule.GapValue]
---- | [ammgui.css.rule.GapValue, ammgui.css.rule.GapValue]
---- | nil
+--- @type GapValue | [GapValue] | [GapValue, GapValue] | nil
 ns.Rule.gap = nil
 
 --- Represents a value for `~Rule.rowGap` and `~Rule.columnGap` properties.
@@ -389,15 +369,15 @@ ns.Rule.gap = nil
 --- - `string`: number with one of the following units: ``px``, ``pt``, ``em``, ``%``;
 --- - `integer`: treated as ``px``.
 
---- @alias ammgui.css.rule.GapValue
---- | ammgui.css.rule.GlobalValue
---- | ammgui.css.rule.LengthValue
+--- @alias GapValue
+--- | GlobalValue
+--- | LengthValue
 --- | "normal"
 
---- @type ammgui.css.rule.GapValue?
+--- @type GapValue?
 ns.Rule.columnGap = nil
 
---- @type ammgui.css.rule.GapValue?
+--- @type GapValue?
 ns.Rule.rowGap = nil
 
 --- Represents a value for `~Rule.overflow`.
@@ -407,62 +387,58 @@ ns.Rule.rowGap = nil
 --- - ``"visible"``: overflowing elements are not clipped;
 --- - ``"hidden"``: overflowing elements are clipped at borders of their parent node;
 
---- @alias ammgui.css.rule.OverflowValue
---- | ammgui.css.rule.GlobalValue
+--- @alias OverflowValue
+--- | GlobalValue
 --- | "visible"
 --- | "hidden"
 --- | "scroll"
 
---- @type
---- | ammgui.css.rule.OverflowValue
---- | [ammgui.css.rule.OverflowValue]
---- | [ammgui.css.rule.OverflowValue, ammgui.css.rule.OverflowValue]
---- | nil
+--- @type OverflowValue | [OverflowValue] | [OverflowValue, OverflowValue] | nil
 ns.Rule.overflow = nil
 
---- @type ammgui.css.rule.OverflowValue?
+--- @type OverflowValue?
 ns.Rule.overflowX = nil
 
---- @type ammgui.css.rule.OverflowValue?
+--- @type OverflowValue?
 ns.Rule.overflowY = nil
 
---- @alias ammgui.css.rule.WidthValue
+--- @alias WidthValue
 --- |"auto"
 --- |"min-content"
 --- |"fit-content"
 --- |"max-content"
---- |ammgui.css.rule.LengthValue
---- |ammgui.css.rule.GlobalValue
+--- |LengthValue
+--- |GlobalValue
 
---- @type ammgui.css.rule.WidthValue?
+--- @type WidthValue?
 ns.Rule.width = nil
 
---- @type ammgui.css.rule.WidthValue?
+--- @type WidthValue?
 ns.Rule.minWidth = nil
 
---- @type ammgui.css.rule.WidthValue?
+--- @type WidthValue?
 ns.Rule.maxWidth = nil
 
---- @alias ammgui.css.rule.Height
+--- @alias Height
 --- |"auto"
---- |ammgui.css.rule.LengthValue
---- |ammgui.css.rule.GlobalValue
+--- |LengthValue
+--- |GlobalValue
 
---- @type ammgui.css.rule.Height?
+--- @type Height?
 ns.Rule.height = nil
 
---- @type ammgui.css.rule.Height?
+--- @type Height?
 ns.Rule.minHeight = nil
 
---- @type ammgui.css.rule.Height?
+--- @type Height?
 ns.Rule.maxHeight = nil
 
---- @alias ammgui.css.rule.FlexDirectionValue
+--- @alias FlexDirectionValue
 --- |"row"
 --- |"column"
---- |ammgui.css.rule.GlobalValue
+--- |GlobalValue
 
---- @type ammgui.css.rule.FlexDirectionValue?
+--- @type FlexDirectionValue?
 ns.Rule.flexDirection = nil
 
 --- Shorthand to set `flexGrow`, `flexShrink`, and `flexBasis` at once.
@@ -481,16 +457,7 @@ ns.Rule.flexDirection = nil
 --- In the first two cases, a value of type `number` is treated
 --- as `flexGrow`/`flexShrink`, and other values are treated as `flexBasis`.
 ---
---- @type
---- | "none"
---- | ammgui.css.rule.NumberValue
---- | ammgui.css.rule.WidthValue
---- | [ammgui.css.rule.NumberValue]
---- | [ammgui.css.rule.WidthValue]
---- | [ammgui.css.rule.NumberValue, ammgui.css.rule.NumberValue]
---- | [ammgui.css.rule.NumberValue, ammgui.css.rule.WidthValue]
---- | [ammgui.css.rule.NumberValue, ammgui.css.rule.NumberValue, ammgui.css.rule.WidthValue]
---- | nil
+--- @type "none" | NumberValue | WidthValue | [NumberValue] | [WidthValue] | [NumberValue, NumberValue] | [NumberValue, WidthValue] | [NumberValue, NumberValue, WidthValue] | nil
 ns.Rule.flex = nil
 
 --- Shorthand to set `flexWrap` and `flexDirection` at once.
@@ -501,12 +468,7 @@ ns.Rule.flex = nil
 --- If given an array of two values, then the first one should be a `flexWrap` value,
 --- and the second one should be a `flexDirection`.
 ---
---- @type
---- | ammgui.css.rule.FlexWrapValue
---- | ammgui.css.rule.FlexDirectionValue
---- | [ammgui.css.rule.FlexWrapValue | ammgui.css.rule.FlexDirectionValue]
---- | [ammgui.css.rule.FlexWrapValue, ammgui.css.rule.FlexDirectionValue]
---- | nil
+--- @type FlexWrapValue | FlexDirectionValue | [FlexWrapValue | FlexDirectionValue] | [FlexWrapValue, FlexDirectionValue] | nil
 ns.Rule.flexFlow = nil
 
 --- Represents a `flexWrap` value.
@@ -518,12 +480,12 @@ ns.Rule.flexFlow = nil
 --- - ``"nowrap"``: flex will not wrap items, and will attempt to stretch or shrink
 ---   them according to their `flexGrow` and `flexShrink`.
 
---- @alias ammgui.css.rule.FlexWrapValue
+--- @alias FlexWrapValue
 --- |"wrap"
 --- |"nowrap"
---- |ammgui.css.rule.GlobalValue
+--- |GlobalValue
 
---- @type ammgui.css.rule.FlexWrapValue?
+--- @type FlexWrapValue?
 ns.Rule.flexWrap = nil
 
 --- Represents values for `~Rule.alignContent` property.
@@ -532,7 +494,7 @@ ns.Rule.flexWrap = nil
 ---
 --- TODO!
 
---- @alias ammgui.css.rule.AlignContentValue
+--- @alias AlignContentValue
 --- |"normal"
 --- |"start"
 --- |"center"
@@ -543,9 +505,9 @@ ns.Rule.flexWrap = nil
 --- |"space-around"
 --- |"space-evenly"
 --- |"stretch"
---- |ammgui.css.rule.GlobalValue
+--- |GlobalValue
 
---- @type ammgui.css.rule.AlignContentValue?
+--- @type AlignContentValue?
 ns.Rule.alignContent = nil
 
 --- Represents values for `~Rule.alignItems` property.
@@ -554,7 +516,7 @@ ns.Rule.alignContent = nil
 ---
 --- TODO!
 
---- @alias ammgui.css.rule.AlignItemsValue
+--- @alias AlignItemsValue
 --- |"normal"
 --- |"start"
 --- |"center"
@@ -581,9 +543,9 @@ ns.Rule.alignContent = nil
 --- |"first baseline"
 --- |"last baseline"
 --- |"stretch"
---- |ammgui.css.rule.GlobalValue
+--- |GlobalValue
 
---- @type ammgui.css.rule.AlignItemsValue?
+--- @type AlignItemsValue?
 ns.Rule.alignItems = nil
 
 --- Represents values for `~Rule.justifyContent` property.
@@ -592,7 +554,7 @@ ns.Rule.alignItems = nil
 ---
 --- TODO!
 
---- @alias ammgui.css.rule.JustifyContentValue
+--- @alias JustifyContentValue
 --- |"normal"
 --- |"start"
 --- |"center"
@@ -605,18 +567,18 @@ ns.Rule.alignItems = nil
 --- |"space-around"
 --- |"space-evenly"
 --- |"stretch"
---- |ammgui.css.rule.GlobalValue
+--- |GlobalValue
 
---- @type ammgui.css.rule.JustifyContentValue?
+--- @type JustifyContentValue?
 ns.Rule.justifyContent = nil
 
---- @type ammgui.css.rule.NumberValue?
+--- @type NumberValue?
 ns.Rule.flexGrow = nil
 
---- @type ammgui.css.rule.NumberValue?
+--- @type NumberValue?
 ns.Rule.flexShrink = nil
 
---- @type ammgui.css.rule.WidthValue?
+--- @type WidthValue?
 ns.Rule.flexBasis = nil
 
 --- Represents values for `~Rule.alignSelf` property.
@@ -625,11 +587,11 @@ ns.Rule.flexBasis = nil
 ---
 --- TODO!
 
---- @alias ammgui.css.rule.AlignSelfValue
+--- @alias AlignSelfValue
 --- |"auto"
---- |ammgui.css.rule.AlignItemsValue
+--- |AlignItemsValue
 
---- @type ammgui.css.rule.AlignSelfValue?
+--- @type AlignSelfValue?
 ns.Rule.alignSelf = nil
 
 return ns

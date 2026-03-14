@@ -4,7 +4,7 @@ local defer = require "ammcore.defer"
 local suite = test.safeSuite()
 
 suite:case("xpcall success", function()
-    local args
+    local args --- @type any[]
     local ok, err = defer.xpcall(
         function(...)
             args = { ... };

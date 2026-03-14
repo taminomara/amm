@@ -1,30 +1,21 @@
+--- @namespace ammgui._impl.context.textMeasure
+
 local class = require "ammcore.class"
 
 --- A service for batch-measuring sizes or rendered strings.
----
---- !doctype module
---- @class ammgui._impl.context.textMeasure
 local ns = {}
 
 --- Text measuring service.
 ---
 --- Allows measuring dimensions of rendered strings in batch.
 ---
---- @class ammgui._impl.context.textMeasure.TextMeasure: ammcore.class.Base
+--- @class TextMeasure: ammcore.class.Base
 ns.TextMeasure = class.create("TextMeasure")
 
---- !doctype classmethod
---- @generic T: ammgui._impl.context.textMeasure.TextMeasure
---- @param self T
---- @return T
-function ns.TextMeasure:New()
-    self = class.Base.New(self)
-
+function ns.TextMeasure:__init()
     --- @private
     --- @type { text: string, size: integer, monospace: boolean, cb: fun(size: ammgui.Vec2, baseline: number) }[]
     self._requests = {}
-
-    return self
 end
 
 --- Request measure for a word.
@@ -58,8 +49,8 @@ function ns.TextMeasure:run(gpu)
     local measured = gpu:measureTextBatch(text, size, monospace)
     local baselines = gpu:getFontBaselineBatch(size, monospace)
 
-    for i = 1, #self._requests do
-        self._requests[i].cb(measured[i], baselines[i])
+    for i, req in ipairs(self._requests) do
+        req.cb(measured[i], baselines[i])
     end
 
     self._requests = {}

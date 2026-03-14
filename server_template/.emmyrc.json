@@ -4,41 +4,50 @@
     "autoRequireNamingConvention": "keep",
     "autoRequireSeparator": "."
   },
+  "diagnostics": {
+    "disable": [],
+    "enables": [],
+    "globals": [],
+    "globalsRegex": []
+  },
+  "doc": {
+    "knownTags": ["doc", "doctype"],
+    "privateName": [],
+    "syntax": "rst",
+    "rstDefaultRole": "lua:obj",
+    "rstPrimaryDomain": "lua"
+  },
   "runtime": {
-    "version": "Lua5.4",
-    "requireLikeFunction": [],
-    "frameworkVersions": [],
+    "classDefaultCall": {
+      "forceNonColon": true,
+      "forceReturnSelf": true,
+      "functionName": "__init"
+    },
     "extensions": [],
+    "frameworkVersions": [],
+    "requireLikeFunction": [],
     "requirePattern": [
       "taminomara-amm-?.lua",
       "taminomara-amm-?/_index.lua",
       "?.lua",
       "?/_index.lua"
     ],
-    "classDefaultCall": {
-      "functionName": "__init",
-      "forceNonColon": true,
-      "forceReturnSelf": true
-    }
-  },
-  "workspace": {
-    "ignoreDir": [],
-    "ignoreGlobs": [],
-    "library": [
-      "${workspaceFolder}/.amm/lib"
-    ],
-    "workspaceRoots": [],
-    "preloadFileSize": 0,
-    "encoding": "utf-8",
-    "moduleMap": [],
-    "reindexDuration": 5000,
-    "enableReindex": true
+    "version": "Lua5.4"
   },
   "strict": {
+    "arrayIndex": false,
+    "docBaseConstMatchBaseType": false,
+    "metaOverrideFileDefine": false,
     "requirePath": true,
-    "typeCall": true,
-    "arrayIndex": true,
-    "metaOverrideFileDefine": true,
-    "docBaseConstMatchBaseType": false
+    "typeCall": true
+  },
+  "workspace": {
+    "encoding": "utf-8",
+    "ignoreDir": [],
+    "ignoreGlobs": [],
+    "library": ["${workspaceFolder}/.amm/lib"],
+    "moduleMap": [],
+    "preloadFileSize": 0,
+    "workspaceRoots": []
   }
 }

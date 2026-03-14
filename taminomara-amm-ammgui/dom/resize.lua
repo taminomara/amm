@@ -65,7 +65,7 @@ local function _split(ctx, params)
     for i, node in ipairs(params) do
         local ref = api.Ref:New(nil)
         table.insert(refs.current, ref)
-        table.insert(body, dom.list { node --[[ @as any ]], key = node.key, ref = ref })
+        table.insert(body, dom.list { node --[[@as any]], key = node.key, ref = ref })
         if i < #params then
             table.insert(
                 body,
@@ -122,7 +122,7 @@ local function makePanels(params)
     params = fun.t.copy(params)
     for i, v in ipairs(params) do
         params[i] = dom.div(fun.t.copy(v))
-        params[i].class = { "__amm_resize__split-panel", v.class --[[ @as any ]] }
+        params[i].class = { "__amm_resize__split-panel", v.class --[[@as any]] }
         if params[i].style then
             params[i].style = fun.t.copy(params[i].style)
         else

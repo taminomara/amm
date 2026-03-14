@@ -1,7 +1,6 @@
+--- @namespace ammgui.css.units
+
 --- Helpers for working with CSS units.
----
---- !doctype module
---- @class ammgui.css.units
 local ns = {}
 
 --- Create a `px` value.

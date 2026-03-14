@@ -690,7 +690,7 @@ function ns.BlockBase:_determineUsedHeight(computedHeight, availableHeight)
         -- These only make sense in vertical writing mode, which we don't support.
         return "auto"
     else
-        return computedHeight --[[ @as [number, "px"|"%"]|"auto" ]]
+        return computedHeight --[[@as [number, "px"|"%"]|"auto"]]
     end
 end
 

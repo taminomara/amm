@@ -530,7 +530,7 @@ end
 --- Container for test parameters and additional debug values.
 --- Used with `Suite.caseParams`.
 ---
---- @class Param: ammcore.class.Base
+--- @class Param<T>: ammcore.class.Base
 ns.Param = class.create("Param")
 
 --- .. note::
@@ -555,8 +555,9 @@ end
 
 --- Test parameter, used with `Suite.caseParams`.
 ---
---- @param ... any
---- @return Param
+--- @generic T
+--- @param ... T...
+--- @return Param<[T...]>
 function ns.param(...)
     return ns.Param({ ... }, bootloader.getLoc(2))
 end
@@ -589,7 +590,7 @@ function ns.Suite:__init(name, isSafe)
     self.isSafe = isSafe
 
     --- @package
-    --- @type { name: string, loc: string, fn: fun(...), param: Param? }[]
+    --- @type { name: string, loc: string, fn: fun(...), param: Param<any>? }[]
     self._cases = {}
 
     table.insert(suites, self)
@@ -641,17 +642,25 @@ end
 ---        end
 ---    )
 ---
+--- @generic T
 --- @param name string test name, used for error messages.
---- @param params Param[] array of test parameters.
---- @param fn fun(...) test implementation, must accept parameters as its arguments.
+--- @param params Param<[T...]>[] array of test parameters.
+--- @param fn fun(...: T...) test implementation, must accept parameters as its arguments.
 function ns.Suite:caseParams(name, params, fn)
+    -- FIXME: replace T1..T10 with a single T when this is fixed:
+    -- https://github.com/EmmyLuaLs/emmylua-analyzer-rust/issues/586
     if #params == 0 then
         fn = function() ns.skip("Parameter list is empty.") end
         table.insert(self._cases, { name = name, loc = bootloader.getLoc(2), fn = fn })
         return
     end
     for i, param in ipairs(params) do
-        table.insert(self._cases, { name = string.format("%s[%s]", name, i), loc = param.loc, fn = fn, param = param })
+        table.insert(self._cases, {
+            name = string.format("%s[%s]", name, i),
+            loc = param.loc,
+            fn = fn,
+            param = param
+        })
     end
 end
 
@@ -675,8 +684,8 @@ function ns.safeSuite(name)
 end
 
 local testData = {
-    isInTest = false,
-    output = nil,
+    isInTest = false, --- @type boolean
+    output = nil,     --- @type table?
 }
 
 --- This function replaces `computer.log` during test.
@@ -956,10 +965,10 @@ local function run(what, fn, ...)
         if err.message.vars then
             local vars = {
                 { "ret", "Returned value" },
-                { "e", "Exp" },
-                { "g", "Got" },
-                { "n", "Note", "as-is" },
-                { "tb", "Original trace", "tb" },
+                { "e",   "Exp" },
+                { "g",   "Got" },
+                { "n",   "Note",           "as-is" },
+                { "tb",  "Original trace", "tb" },
             }
             for _, var in ipairs(vars) do
                 local k, name, mode = table.unpack(var)

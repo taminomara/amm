@@ -1,32 +1,24 @@
+--- @namespace ammgui._impl.context.render
+
 local class = require "ammcore.class"
 
 --- Rendering context.
----
---- !doctype module
---- @class ammgui._impl.context.render
 local ns = {}
 
---- @class ammgui._impl.context.render.SupportsDebugOverlay
---- @field drawDebugOverlay fun(self, ctx: ammgui._impl.context.render.Context, drawContent: boolean, drawPadding: boolean, drawOutline: boolean, drawMargin: boolean)
+--- @class SupportsDebugOverlay
+--- @field drawDebugOverlay fun(self, ctx: Context, drawContent: boolean, drawPadding: boolean, drawOutline: boolean, drawMargin: boolean)
 
 --- Rendering context.
 ---
 --- All clipping should be added through this context so that mouse event handlers
 --- can calculate whether an interactive element is in a clipped zone or not.
 ---
---- @class ammgui._impl.context.render.Context: ammcore.class.Base
+--- @class Context: ammcore.class.Base
 ns.Context = class.create("Context")
 
 --- @param gpu FINComputerGPUT2
 --- @param earlyRefreshEvent ammcore.promise.Event
----
---- !doctype classmethod
---- @generic T: ammgui._impl.context.render.Context
---- @param self T
---- @return T
-function ns.Context:New(gpu, earlyRefreshEvent)
-    self = class.Base.New(self)
-
+function ns.Context:__init(gpu, earlyRefreshEvent)
     --- GPU used for rendering.
     ---
     --- !doc const
@@ -36,8 +28,6 @@ function ns.Context:New(gpu, earlyRefreshEvent)
     --- @private
     --- @type ammcore.promise.Event
     self._earlyRefreshEvent = earlyRefreshEvent
-
-    return self
 end
 
 --- Reset rendering context before next redraw.
@@ -56,7 +46,7 @@ function ns.Context:reset(
 
     --- @private
     --- @type ammgui.Vec2
-    self._posA = Vec2:New( 0, 0 )
+    self._posA = Vec2( 0, 0 )
 
     --- @private
     --- @type ammgui.Vec2
@@ -105,7 +95,7 @@ function ns.Context:reset(
     self._devtoolsHighlightedParams = devtoolsHighlightedParams
 
     --- @private
-    --- @type [ammgui._impl.context.render.SupportsDebugOverlay, ammgui.Vec2, ammgui.Vec2][]
+    --- @type [SupportsDebugOverlay, ammgui.Vec2, ammgui.Vec2][]
     self._devtoolsHighlightedTargets = {}
 end
 
@@ -180,8 +170,8 @@ function ns.Context:pushEventListener(position, size, eventListener)
         local y1g = math.floor(y1 / self._eventGridResolution)
         local y2g = math.floor((y2 - 1) / self._eventGridResolution)
         local eventCoords = {
-            posA = Vec2:New( x1, y1 ),
-            posB = Vec2:New( x2, y2 ),
+            posA = Vec2( x1, y1 ),
+            posB = Vec2( x2, y2 ),
             eventListenerId = eventListener.id,
         }
 
@@ -211,11 +201,11 @@ function ns.Context:pushLayout(position, size, clip)
     self._posB = self._posA + size
 
     if clip then
-        self._clipPosA = Vec2:New(
+        self._clipPosA = Vec2(
             math.max(self._clipPosA.x, self._posA.x),
             math.max(self._clipPosA.y, self._posA.y)
         )
-        self._clipPosB = Vec2:New(
+        self._clipPosB = Vec2(
             math.min(self._clipPosB.x, self._posB.x),
             math.min(self._clipPosB.y, self._posB.y)
         )
@@ -251,7 +241,7 @@ end
 
 --- @param pos ammgui.Vec2
 --- @param size ammgui.Vec2
---- @param target ammgui._impl.context.render.SupportsDebugOverlay
+--- @param target SupportsDebugOverlay
 --- @param id ammgui._impl.id.EventListenerId
 function ns.Context:noteDebugTarget(pos, size, target, id)
     if self._devtoolsHighlightedId and self._devtoolsHighlightedId == id then

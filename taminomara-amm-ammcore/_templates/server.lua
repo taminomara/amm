@@ -11,7 +11,7 @@ local logger = log.getLogger()
 function ns.writeServerTemplate(devRoot)
     local templateDataJson = bootloader.findModuleCode("taminomara-amm-ammcore/_templates/bootstrap/server.json")
     --- @type table<string, string>
-    local templateData = json.decode(templateDataJson)
+    local templateData = json.decode(assert(templateDataJson))
 
     local filenames = {}
     for path in pairs(templateData) do

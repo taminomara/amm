@@ -1,24 +1,19 @@
+--- @namespace ammgui._impl.eventListener
+
 local class = require "ammcore.class"
 local id = require "ammgui._impl.id"
 
 --- Event listener interface.
----
---- !doctype module
---- @class ammgui._impl.eventListener
 local ns = {}
 
 --- Base interface for an event receiver.
 ---
---- @class ammgui._impl.eventListener.EventListener: ammcore.class.Base
+--- @class EventListener: ammcore.class.Base
 ns.EventListener = class.create("EventListener")
 
 --- !doctype classmethod
---- @generic T: ammgui._impl.eventListener.EventListener
---- @param self T
---- @return T
-function ns.EventListener:New()
-    self = class.Base.New(self)
-
+--- @return self
+function ns.EventListener:__init()
     --- A unique event listener id.
     ---
     --- !doctype const
@@ -30,7 +25,7 @@ end
 
 --- Parent event receiver.
 ---
---- @type ammgui._impl.eventListener.EventListener?
+--- @type EventListener?
 ns.EventListener.parent = nil
 
 --- Indicates that this event listener should receive new events.

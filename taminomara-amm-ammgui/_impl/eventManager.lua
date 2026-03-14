@@ -1,36 +1,29 @@
+--- @namespace ammgui.eventManager
+
 local class = require "ammcore.class"
 local log = require "ammcore.log"
 
 --- Event, drag'n'drop, and focus manager.
----
---- !doctype module
---- @class ammgui.eventManager
 local ns = {}
 
-local logger = log.Logger:New()
+local logger = log.getLogger()
 
---- @class ammgui.eventManager.ResolvedListeners
+--- @class ResolvedListeners
 --- @field [integer] ammgui._impl.eventListener.EventListener
 --- @field [ammgui._impl.id.EventListenerId] ammgui.Vec2
 
 --- Event, drag'n'drop, and focus manager.
 ---
---- @class ammgui.eventManager.EventManager: ammcore.class.Base
+--- @class EventManager: ammcore.class.Base
 ns.EventManager = class.create("EventManager")
 
---- !doctype classmethod
---- @generic T: ammgui.eventManager.EventManager
---- @param self T
---- @return T
-function ns.EventManager:New()
-    self = class.Base.New(self)
-
+function ns.EventManager:__init()
     --- @private
-    --- @type ammgui.eventManager.ResolvedListeners
+    --- @type ResolvedListeners
     self._lastHoveredEventListeners = {}
 
     --- @private
-    --- @type ammgui.eventManager.ResolvedListeners
+    --- @type ResolvedListeners
     self._lastMouseDownEventListeners = {}
 
     --- @private
@@ -56,8 +49,6 @@ function ns.EventManager:New()
     --- @private
     --- @type ammgui._impl.eventListener.EventListener?
     self._dragTarget = nil
-
-    return self
 end
 
 --- @param mainWindow ammgui.viewport.Viewport
@@ -75,7 +66,7 @@ end
 --- @param mainWindow ammgui.viewport.Viewport
 --- @param mainContext ammgui._impl.context.render.Context
 --- @param pos ammgui.Vec2
---- @return ammgui.eventManager.ResolvedListeners affectedReceivers
+--- @return ResolvedListeners affectedReceivers
 --- @return ammgui.viewport.Window? window
 function ns.EventManager:_findMouseTarget(mainWindow, mainContext, pos)
     local affectedReceivers = mainContext:getEventListener(pos)
@@ -133,6 +124,10 @@ function ns.EventManager:OnMouseUp(mainWindow, mainContext, pos, modifiers)
     local chain, window = self:_findMouseTarget(mainWindow, mainContext, pos)
 
     if self._dragging then
+        assert(self._draggedEventListener)
+        assert(self._draggedEventListenerPos)
+        assert(self._draggedEventListenerOrigin)
+
         -- Find drag target, but only in the same window.
         local dragTarget, cookie = nil, nil
         if self._dragOriginWindow == window then
@@ -233,6 +228,9 @@ function ns.EventManager:OnMouseMove(mainWindow, mainContext, pos, modifiers)
     self._lastHoveredEventListeners = chain
 
     if self._draggedEventListener then
+        assert(self._draggedEventListenerPos)
+        assert(self._draggedEventListenerOrigin)
+
         local dragTarget, cookie = self:_findDragTarget(chain)
 
         if self._dragTarget and self._dragTarget ~= dragTarget then
@@ -316,7 +314,7 @@ end
 
 --- @param pos ammgui.Vec2
 --- @param modifiers integer
---- @param chain ammgui.eventManager.ResolvedListeners
+--- @param chain ResolvedListeners
 function ns.EventManager:_sendMouseExit(pos, modifiers, chain)
     for _, eventListener in ipairs(self._lastHoveredEventListeners) do
         if not chain[eventListener.id] then
@@ -329,7 +327,7 @@ end
 
 --- @param pos ammgui.Vec2
 --- @param modifiers integer
---- @param chain ammgui.eventManager.ResolvedListeners
+--- @param chain ResolvedListeners
 --- @param sendMove boolean
 function ns.EventManager:_sendMouseEnterOrMove(pos, modifiers, chain, sendMove)
     for i = #chain, 1, -1 do
@@ -348,7 +346,7 @@ function ns.EventManager:_sendMouseEnterOrMove(pos, modifiers, chain, sendMove)
     end
 end
 
---- @param chain ammgui.eventManager.ResolvedListeners
+--- @param chain ResolvedListeners
 --- @return ammgui._impl.eventListener.EventListener? dragTarget
 --- @return any? cookie
 function ns.EventManager:_findDragTarget(chain)
@@ -363,7 +361,7 @@ function ns.EventManager:_findDragTarget(chain)
     return nil, nil
 end
 
---- @param chain ammgui.eventManager.ResolvedListeners
+--- @param chain ResolvedListeners
 --- @return ammgui._impl.eventListener.EventListener? draggable
 function ns.EventManager:_findDraggable(chain)
     for _, eventListener in ipairs(chain) do

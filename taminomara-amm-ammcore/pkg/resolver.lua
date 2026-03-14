@@ -241,7 +241,7 @@ local function resolve(rootRequirements, provider, updateAll, includeRemotePacka
         while pinnedCandidate.versionIndex <= #pinnedCandidate.candidate.versions do
             -- Try pinning this candidate version.
             local pinnedVersion = pinnedCandidate.candidate.versions[pinnedCandidate.versionIndex]
-            local requirements
+            local requirements --- @type table<string, ammcore.pkg.version.VersionSpec>
             local isViable = true
 
             if pinnedVersion.isBroken then

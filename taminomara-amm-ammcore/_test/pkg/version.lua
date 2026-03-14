@@ -99,10 +99,10 @@ suite:caseParams(
         test.param("1.0.5", "~", "1.1", false),
     },
     function(lhs, op, rhs, expected)
-        lhs = version.parse(lhs, true)
-        rhs = version.parse(rhs, true)
+        local lhs = version.parse(lhs, true)
+        local rhs = version.parse(rhs, true)
 
-        local fn = ({
+        local fn = assert(({
             ["~"] = function(a, b) return a:compat(b) end,
             ["=="] = function(a, b) return a == b end,
             ["!="] = function(a, b) return a ~= b end,
@@ -110,7 +110,7 @@ suite:caseParams(
             [">"] = function(a, b) return a > b end,
             ["<="] = function(a, b) return a <= b end,
             ["<"] = function(a, b) return a < b end,
-        })[op]
+        })[op])
         test.assertEq(fn(lhs, rhs), expected)
 
         local rvFn = ({

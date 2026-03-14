@@ -1,5 +1,4 @@
 {
-  "jira-plugin.workingProject": "",
   "cSpell.words": [
     "ammboot",
     "ammcore",
@@ -34,7 +33,24 @@
       }
     ]
   },
-  "[lua]": {
-    "editor.wordBasedSuggestions": "off"
-  }
+  "emmylua.ls.executablePath": "/home/taminomara/emmylua-analyzer-rust/target/release/emmylua_ls",
+  "mcp": {
+    "inputs": [],
+    "servers": {
+      "mcp-server-time": {
+        "command": "python",
+        "args": [
+          "-m",
+          "mcp_server_time",
+          "--local-timezone=America/Los_Angeles"
+        ],
+        "env": {}
+      }
+    }
+  },
+  "launch": {
+    "configurations": [],
+    "compounds": []
+  },
+  "lua.trace.server": "verbose",
 }

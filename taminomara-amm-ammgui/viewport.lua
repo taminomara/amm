@@ -19,7 +19,7 @@ local component = require "ammgui._impl.component.component"
 --- @class ammgui.viewport
 local ns = {}
 
-local logger = log.Logger:New()
+local logger = log.getLogger()
 
 --- Base interface for a viewport.
 ---
@@ -116,6 +116,8 @@ function DevtoolsHighlightEventListener:onClick(pos, modifiers, propagate)
     end
     return propagate
 end
+
+print(a)
 
 --- Style settings for a window.
 ---

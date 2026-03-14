@@ -1,3 +1,5 @@
+--- @namespace ammgui.css.selector
+
 local class = require "ammcore.class"
 
 --- CSS-like selectors.
@@ -5,14 +7,11 @@ local class = require "ammcore.class"
 --- AmmGui implements very basic CSS selectors. Only element types and classes
 --- are supported, no combinators, no pseudo-classes except ``:hover``, ``:focus``,
 --- ``:enabled`` and ``:disabled``, and there are only two layers: user-agent and user.
----
---- !doctype module
---- @class ammgui.css.selector
 local ns = {}
 
 --- A CSS selector.
 ---
---- @class ammgui.css.selector.Selector: ammcore.class.Base
+--- @class Selector: ammcore.class.Base
 ns.Selector = class.create("Selector")
 
 --- @param elemSpecificity integer
@@ -21,14 +20,7 @@ ns.Selector = class.create("Selector")
 --- @param appeared integer
 --- @param repr string
 --- @param matchers (fun (elem: string, classes: table<string, true>, pseudo: table<string, true>): integer?)[]
----
---- !doctype classmethod
---- @generic T: ammgui.css.selector.Selector
---- @param self T
---- @return T
-function ns.Selector:New(elemSpecificity, classSpecificity, layer, appeared, repr, matchers)
-    self = class.Base.New(self)
-
+function ns.Selector:__init(elemSpecificity, classSpecificity, layer, appeared, repr, matchers)
     --- Element specificity number.
     ---
     --- !doctype const
@@ -57,11 +49,9 @@ function ns.Selector:New(elemSpecificity, classSpecificity, layer, appeared, rep
     --- @private
     self._repr = repr
 
-    --- @type (fun (elem: string, classes: table<string, true>, pseudo: table<string, true>): integer?)[]
+    --- @type (fun (elem: string?, classes: table<string, true>, pseudo: table<string, true>): integer?)[]
     --- @private
     self._matchers = matchers
-
-    return self
 end
 
 function ns.Selector:__tostring()
@@ -78,8 +68,8 @@ function ns.Selector:repr()
     return self._repr
 end
 
---- @param lhs ammgui.css.selector.Selector
---- @param rhs ammgui.css.selector.Selector
+--- @param lhs Selector
+--- @param rhs Selector
 function ns.Selector.__lt(lhs, rhs)
     if lhs.layer ~= rhs.layer then
         return lhs.layer < rhs.layer
@@ -96,8 +86,8 @@ function ns.Selector.__lt(lhs, rhs)
     return false
 end
 
---- @param lhs ammgui.css.selector.Selector
---- @param rhs ammgui.css.selector.Selector
+--- @param lhs Selector
+--- @param rhs Selector
 function ns.Selector.__gt(lhs, rhs)
     return rhs < lhs
 end
@@ -132,7 +122,7 @@ end
 --- @param selector string string representing a CSS selector.
 --- @param layer integer CSS layer, used to calculate selector's priority. User-agent layer is ``-1``.
 --- @param appeared integer index of this selector in a stylesheet, used to calculate selector's priority.
---- @return ammgui.css.selector.Selector compiledSelector parsed and compiled selector.
+--- @return Selector compiledSelector parsed and compiled selector.
 function ns.parse(selector, layer, appeared)
     local elemSpecificity = 0
     local classSpecificity = 0
@@ -180,10 +170,10 @@ function ns.parse(selector, layer, appeared)
         end
 
         code = code .. "  return true\nend"
-        table.insert(matchers, load(code, "<selector>", "bt", {})())
+        table.insert(matchers, assert(load(code, "<selector>", "bt", {}))())
     end
 
-    return ns.Selector:New(elemSpecificity, classSpecificity, layer, appeared, repr:sub(2), matchers)
+    return ns.Selector(elemSpecificity, classSpecificity, layer, appeared, repr:sub(2), matchers)
 end
 
 return ns
